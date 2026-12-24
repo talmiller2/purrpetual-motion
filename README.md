@@ -11,9 +11,8 @@ Hold anywhere to sink toward the floor, and let go to spring up. On a computer, 
 - Pick up a cat, then a slice of toast, to add a spinner, up to four. Each crash costs one.
 - Skim close to the floor to fill the paradox meter. When it is full you smash through everything for six seconds.
 - Each of the six worlds is a checkpoint.
-- Pick your crew. Tabbies pull in butter, kittens are quick, chonks smash through things, calicos find extra butter, and sphynxes slide over low things.
 - Pass close to things without touching them to multiply your butter, up to x5.
-- Jars change the physics. Jam sticks you to the ceiling, peanut butter slows time, and honey pulls everything in.
+- Grab a jam jar and you stick to the ceiling for a while. Hold to drop below the drips.
 
 Progress is saved in your browser.
 
