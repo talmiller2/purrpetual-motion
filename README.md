@@ -12,7 +12,8 @@ Hold anywhere to sink toward the floor, and let go to spring up. On a computer, 
 - Skim close to the floor to fill the paradox meter. When it is full you smash through everything for six seconds.
 - Each of the six worlds is a checkpoint.
 - Pick your crew. Tabbies pull in butter, kittens are quick, chonks smash through things, calicos find extra butter, and sphynxes slide over low things.
-- The Daily is one course a day, with the same cats for everyone. Share your distance and see who gets furthest.
+- Pass close to things without touching them to multiply your butter, up to x5.
+- Jars change the physics. Jam sticks you to the ceiling, peanut butter slows time, and honey pulls everything in.
 
 Progress is saved in your browser.
 
