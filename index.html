@@ -146,7 +146,8 @@ function coinsLine(x,alt,n,step=44,arc=0){for(let i=0;i<n;i++){const u=n>1?i/(n-
 function spawn(){
  while(S.nextX<S.x+1700){
   const x=S.nextX,d=clamp((x-300)/M/FULL,0,1),z=zoneAt(x),n=S.n++;
-  if(z.b-x<650||x-z.a<(z.a?700:0)){S.nextX=Math.max(z.b+750,x+200);coinsLine(z.b,130,7,60,60);continue}
+  if(z.a&&x-z.a<700){S.nextX=z.a+750;continue} // just past a doorway: wait a little, then carry on in this world
+  if(z.b-x<650){S.nextX=z.b+750;coinsLine(z.b,130,7,60,60);continue}
   let type;
   if(n<4)type=['hang','tall','hang','tall'][n];
   else{type=pick(['hang','tall','tall','low','hang']);if(type===S.last&&Math.random()<.55)type=pick(['hang','tall','low'])}
