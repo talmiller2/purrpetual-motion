@@ -12,7 +12,7 @@ Hold anywhere to sink toward the floor, and let go to spring up. On a computer, 
 - Skim close to the floor to fill the paradox meter. When it is full you smash through everything for six seconds.
 - Each of the twelve worlds is a checkpoint, from a kitchen to a cat disco, and many have a twist of their own: moving waves, a dark attic, jelly pads, a house that is upside down.
 - Pass close to things without touching them to multiply your butter, up to x5.
-- Grab a jam jar and you stick to the ceiling, upside down, for a while. Hold to drop below the drips.
+- Grab a jam jar and you ride the ceiling upside down for a while, with the controls mirrored: hold to crouch up, let go to spring down past the drips.
 
 Progress is saved in your browser.
 

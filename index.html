@@ -104,7 +104,7 @@ const ZONES=[
  {name:'The cat disco',len:18000,amp:0,g:1,sp:1.05,beat:1,pale:1,creep:1,tip:'Dance!'}],NZ=ZONES.length,FULL=4200; // FULL: metres until top difficulty
 /* jam: a jar that sticks you to the ceiling for JAM seconds */
 const JAM=7;
-const CEIL=430,DRIP=306,CLOSE={tall:65,hang:41,drip:41,low:38},MAXMULT=5,MULTTIME=9; // jam ceiling and drip heights; how near counts as a near miss
+const CEIL=430,DRIP=326,CLOSE={tall:65,hang:41,drip:45,low:38},MAXMULT=5,MULTTIME=9; // jam ceiling and drip heights; how near counts as a near miss
 const CYCLE=ZONES.reduce((s,z)=>s+z.len,0);
 /* checkpoints: one at the start of every world, counted on through each lap; save.cp[k] is how many cats you get there */
 const cpX=k=>Math.floor(k/NZ)*CYCLE+ZONES.slice(0,k%NZ).reduce((s,z)=>s+z.len,0);
@@ -181,17 +181,22 @@ function startJam(){
  for(const o of S.obs)if(!o.gone&&o.x>S.x-half()-80&&o.x<S.x+900){o.gone=.01;o.fy=0;o.fvy=rnd(300,560);o.fvx=v+rnd(80,260);o.rot=0}
  S.obs=S.obs.filter(o=>o.gone||o.x<S.x);S.coins=S.coins.filter(c=>c.x<far);S.picks=S.picks.filter(c=>c.x<far);S.pads=S.pads.filter(c=>c.x<S.x);
  S.jam={a,b};S.hold=false;S.air=false;S.charge=0;S.safe=Math.max(S.safe,.8);S.nextX=b+520;S.nextKind=S.pend>=0?'toast':'cat';
- for(let x=S.x+v*1.7;x<b-v*.5;x+=v*rnd(1.25,1.55)){S.obs.push({type:'drip',x,z:0,v:0,w:66,h:DRIP,vx:0,seed:Math.random()});coinsLine(x,200,4);coinsLine(x+v*.68,344,3)}
- pop('Jam! Hold to dodge drips',-60)}
+ let k=0;for(let x=S.x+v*1.8;x<b-v*.5;x+=v*rnd(1.65,1.9)){const z=zoneAt(x).i,drip=k<1||k>1&&Math.random()<.6;k++;
+  if(drip){S.obs.push({type:'drip',x,z:0,v:0,w:66,h:DRIP,vx:0,seed:Math.random()});coinsLine(x,232,5,46,-40)}
+  else{S.obs.push({type:'tall',x,ax:x,z,v:Math.random()<.5?0:1,w:60,h:264,top:264,near:41,vx:0,seed:Math.random()});coinsLine(x,362,4)}
+  coinsLine(x+v*.75,300,3)}
+ pop('Up is down!',-60);pop('Hold, then let go',-60)}
 function startAt(k){
  S.cp=k;if(!k)return;const n=clamp(save.cp[k]||1,1,MAXCATS);
  S.x=cpX(k)+300;S.nextX=S.x+850;S.zone=k%NZ;S.n=4;S.pickIn=2;S.rig=S.looks.slice(0,n);S.speed=baseSpeed(S.x)}
 function checkpoint(){const k=Math.floor(S.x/CYCLE)*NZ+S.zone;S.cp=k;save.at=k;save.cp[k]=Math.max(save.cp[k]||1,S.rig.length);store()}
 const baseSpeed=x=>(300+230*clamp((x-300)/M/FULL,0,1))*ZONES[zoneAt(x).i].sp;
 
+/* how far the craft is from the surface it rides: the floor, or on jam the ceiling. On the ceiling everything is the exact mirror of the floor */
+const off=()=>S.jam?CEIL-68-S.h:S.h;
 function press(){if(S.mode==='intro')return endIntro();if(S.mode!=='run'||S.dead)return;S.hold=true}
 function release(){if(!S.hold)return;S.hold=false;
- if(S.mode==='run'&&!S.dead&&S.h<HOVER+6&&S.charge>0){const p=S.charge;S.vy=(470+620*p)*Math.sqrt(grav());S.air=true;sfx.spring(p);burst(S.x,ground(S.x)+4,8+10*p,'#ffd44d',220)}
+ if(S.mode==='run'&&!S.dead&&off()<HOVER+6&&S.charge>0){const p=S.charge;S.vy=S.jam?-(520+380*p):(470+620*p)*Math.sqrt(grav());S.air=true;sfx.spring(p);burst(S.x,ground(S.x)+(S.jam?CEIL-14:4),8+10*p,S.jam?'#c8213f':'#ffd44d',220)}
  S.charge=0}
 function burst(x,y,n,c,v=260){for(let i=0;i<n;i++){const a=rnd(0,TAU);S.parts.push({x,y,vx:Math.cos(a)*rnd(.2,1)*v+S.speed*.5,vy:Math.sin(a)*rnd(.2,1)*v+90,r:rnd(3,7),c,l:rnd(.35,.8)})}}
 const pop=(t,y=170)=>{for(const p of S.pops)p.y=Math.max(p.y,S.h+ground(S.x)+y+42);S.pops.push({t,x:S.x+20,y:S.h+ground(S.x)+y,l:1.3})};
@@ -202,12 +207,12 @@ function hurt(o){
  S.shake=.35;S.energy*=.5;S.mult=1;S.safe=1.6;sfx.yowl();burst(S.x+half(),S.h+ground(S.x)+50,16,'#fff6d6');
  const i=S.rig.length-1;detach(S.rig[i],(i-(S.rig.length-1)/2)*GAP,S.rig.length===1);S.rig.pop();
  if(!S.rig.length){S.dead=.001;S.hold=false;if(S.pend>=0){S.debris.push({k:'cat',fur:S.pend,x:S.x-30,y:S.h+110+ground(S.x),vx:60,vy:380,r:4,land:0});S.pend=-1}
-  S.board={vy:200,h:S.h+66,r:0};S.why=o.type}
+  S.board={vy:200,h:S.h+66,r:0};S.why=S.jam&&o.type==='tall'?'reach':o.type}
  else pop('Paradox broken!')}
 function finish(){
  S.mode='end';const d=dist(),nb=d>save.best;save.best=Math.max(save.best,d);save.runs++;store();
  $('etitle').textContent=nb&&save.runs>1?'New best!':'Everything landed';
- $('equip').textContent={low:'The cat landed on its feet. The toast landed butter down. Physics is satisfied.',tall:'Hold a little longer before letting go to spring over tall things.',hang:'Hold to sink under things that hang down.',drip:'On the jam ceiling, hold to drop below the drips.'}[S.why]||'The cats have unionised.';
+ $('equip').textContent={low:'The cat landed on its feet. The toast landed butter down. Physics is satisfied.',tall:'Hold a little longer before letting go to spring over tall things.',hang:'Hold to sink under things that hang down.',drip:'On the jam ceiling, hold to crouch, then let go to spring past the drips.',reach:'On the jam ceiling, hold to crouch up out of the way of tall things.'}[S.why]||'The cats have unionised.';
  $('edist').textContent=d;$('ebest').textContent=save.best;$('ebut').textContent=S.butter;
  $('again').innerHTML=S.cp?'Continue<small>from '+cpName(S.cp).replace('The','the')+', '+cpDist(S.cp)+' m</small>':'Spin again';$('fresh').hidden=!S.cp;save.at=S.cp;store();show('end')}
 
@@ -236,20 +241,22 @@ function step(dt){
  /* paradox lift: the nearer the floor, the harder it refuses */
  if(!S.dead){
   if(S.jam&&S.x>S.jam.b){S.jam=null;S.safe=Math.max(S.safe,.8);S.hold=false}
-  if(S.air&&S.vy<=0&&S.h<HOVER)S.air=false;
-  if(S.jam){const tgt=S.hold?190:CEIL-84+2*Math.sin(S.t*5);S.vy+=((tgt-S.h)*170-S.vy*22)*dt;S.air=false}
-  else if(S.h<=HOVER&&!(S.air&&S.vy>0)){const tgt=S.hold?SKIM:(S.mode==='run'?HOVER:95)+Math.sin(S.t*2.6)*5;S.vy+=((tgt-S.h)*(S.hold?230:196)-S.vy*(S.hold?26:17))*dt;S.air=false}
-  else S.vy-=(GRAV*grav()+(S.hold?DIVE:0))*dt;
-  S.h+=S.vy*dt-(S.air?slope:slope*.25);
-  if(S.h<8){S.h=8;S.vy=Math.max(S.vy,60);if(S.hold)S.charge=Math.max(S.charge,.6)}
-  if(S.hold&&S.h<HOVER+4)S.charge=Math.min(1,S.charge+dt/.28);
-  const skim=S.hold&&S.h<44;
+  /* h and v are measured from the surface being ridden, so floor and jam ceiling share the same moves */
+  const up=!!S.jam,k=up?-1:1,G=up?1:grav();let h=off(),v=S.vy*k;
+  if(S.air&&v<=0&&h<HOVER)S.air=false;
+  if(h<=HOVER&&!(S.air&&v>0)){const tgt=S.hold?SKIM:(S.mode==='run'?HOVER:95)+Math.sin(S.t*2.6)*5;v+=((tgt-h)*(S.hold?230:196)-v*(S.hold?26:17))*dt;S.air=false}
+  else v-=(GRAV*G+(S.hold?DIVE:0))*dt;
+  h+=v*dt-k*(S.air?slope:slope*.25);
+  if(h<8){h=8;v=Math.max(v,60);if(S.hold)S.charge=Math.max(S.charge,.6)}
+  if(S.hold&&h<HOVER+4)S.charge=Math.min(1,S.charge+dt/.28);
+  S.h=up?CEIL-68-h:h;S.vy=v*k;
+  const skim=S.hold&&h<44;
   S.rate+=((S.over>0?26:skim?19:S.intro?15:run?9:6)-S.rate)*Math.min(1,dt*(S.intro?1.6:5));
   if(run){
    if(S.over>0){S.over-=dt;S.energy=Math.max(0,S.over/OVERTIME);if(S.over<=0){S.safe=1.3;S.energy=0}}
-   else{if(S.jam&&!S.hold)S.energy+=dt*.05;if(skim)S.energy+=dt*.12*1.25;
+   else{if(skim)S.energy+=dt*.12*1.25;
     if(S.energy>=1){S.over=OVERTIME;S.energy=1;sfx.over();pop('Infinite energy!',210);burst(S.x,S.h+60+g0,30,'#ffd44d',420)}}
-   if(skim&&Math.random()<dt*30)S.parts.push({x:S.x+rnd(-half(),half()),y:ground(S.x)+3,vx:rnd(-160,-20)+S.speed*.4,vy:rnd(60,220),r:rnd(2,5),c:'#fff1b0',l:.4});
+   if(skim&&Math.random()<dt*30)S.parts.push({x:S.x+rnd(-half(),half()),y:ground(S.x)+(up?CEIL-8:3),vx:rnd(-160,-20)+S.speed*.4,vy:up?rnd(-160,20):rnd(60,220),r:rnd(2,5),c:'#fff1b0',l:.4});
    if(S.over>0&&Math.random()<dt*60)S.parts.push({x:S.x-half(),y:S.h+ground(S.x)+rnd(10,90),vx:S.speed*.2,vy:rnd(-30,30),r:rnd(4,9),c:pick(['#ffd44d','#fff','#ff8f5a','#7fe0d6']),l:.7});
    S.safe=Math.max(0,S.safe-dt);
    if(S.mult>1&&(S.multT-=dt)<=0)S.mult=1}
@@ -283,7 +290,7 @@ function collide(dt){
  for(const o of S.obs){if(o.gone)continue;const og=ground(o.x);
   /* near miss: remember the tightest gap while passing, and pay out once clear */
   if(Math.abs(o.x-S.x)<hw+o.w/2-8)o.gap=Math.min(o.gap??999,S.over>0||S.safe>0||o.soft?999:o.type==='hang'||o.type==='drip'?og+o.h-top:bot-og-o.h+6);
-  else if(o.gap!==undefined&&o.x<S.x){if(o.gap<CLOSE[o.type])close(o);o.gap=undefined}
+  else if(o.gap!==undefined&&o.x<S.x){if(o.gap<(o.near??CLOSE[o.type]))close(o);o.gap=undefined}
   if(Math.abs(o.x-S.x)<hw+o.w/2-8&&(o.type==='hang'||o.type==='drip'?top>og+o.h:bot<og+o.h-6)){
    if(S.over>0){o.gone=.01;o.fy=0;o.fvy=rnd(420,680);o.fvx=S.speed+rnd(150,420);o.rot=0;S.butter+=3;S.shake=calm.matches?0:.15;sfx.smash();burst(o.x,cy,14,'#fff6d6',360)}
    else if(o.soft){o.gone=.01;o.fy=0;o.fvy=480;o.fvx=S.speed+260;o.rot=0;S.safe=.6;sfx.smash();pop('Practice bump. Try again!')}
@@ -577,15 +584,15 @@ function craft(){
  if(S.intro&&S.intro.t<IN.join)return;const lift=S.intro?S.intro.lift:0;
  const n=S.rig.length,G=ground(S.x);
  if(S.dead){const b=S.board;g.save();g.translate(sx(S.x),sy(G+b.h));g.rotate(b.r*.4);board(1);mouse(-4,-10);g.restore();return}
- const y=sy(G+S.h),x=sx(S.x),hw=half(),up=S.flip>.5,roll=Math.cos(Math.PI*S.flip),near=up?.9:clamp(1-(S.h-10)/170,.12,1);
+ const y=sy(G+S.h),x=sx(S.x),hw=half(),up=S.flip>.5,roll=Math.cos(Math.PI*S.flip),nh=up&&S.jam?off():S.h,near=clamp(1-(nh-10)/170,.12,1);
  /* the paradox field, on the floor or on the ceiling */
- g.save();g.translate(x,up?sy(G+CEIL)+6:sy(G)+3);const glow=S.over>0?1:near;
+ g.save();g.translate(x,up?sy(G+CEIL)+6:sy(G)+3);if(up)g.scale(1,-1);const glow=S.over>0?1:near;
  if(!up)E(g,0,4,hw*(1.150-.2*near),9,'rgba(40,15,10,'+(.32*near)+')');
  for(let i=0;i<3;i++){const q=(S.t*2.2+i/3)%1;g.strokeStyle='rgba(255,238,150,'+(1-q)*glow*.9+')';g.lineWidth=3.500;g.beginPath();g.ellipse(0,0,hw*(.5+q*.95),7+q*10,0,0,TAU);g.stroke()}
- if((S.hold||S.over>0)&&!up&&S.h<130)for(let i=0;i<n;i++){const bx=(i-(n-1)/2)*GAP;L(g,'#fffbe0',2.500,c=>{c.moveTo(bx+rnd(-14,14),0);c.lineTo(bx+rnd(-14,14),-(S.h*.5));c.lineTo(bx+rnd(-8,8),-S.h-8)})}
+ if((S.hold||S.over>0)&&nh<130)for(let i=0;i<n;i++){const bx=(i-(n-1)/2)*GAP;L(g,'#fffbe0',2.500,c=>{c.moveTo(bx+rnd(-14,14),0);c.lineTo(bx+rnd(-14,14),-(nh*.5));c.lineTo(bx+rnd(-8,8),-nh-8)})}
  g.restore();
  g.save();g.translate(x,y-34);g.rotate(S.tilt);g.scale(S.zoom,S.zoom);g.scale(1,Math.abs(roll)<.12?(up?-.12:.12):roll);if(S.safe>0&&S.over<=0&&Math.sin(S.t*36)>0)g.globalAlpha=.45;
- const sq=S.hold&&!up?S.charge*7:0;
+ const sq=S.hold?S.charge*7:0;
  if(lift<800)for(let i=0;i<n;i++){const bx=(i-(n-1)/2)*GAP;L(g,'#7a3e1a',6,c=>{c.moveTo(bx,-lift);c.lineTo(bx,-38+sq-lift)})}
  if(S.over>0){g.fillStyle='rgba(255,240,160,.35)';g.beginPath();g.ellipse(0,-10,hw+44+4*Math.sin(S.t*20),74,0,0,TAU);g.fill()}
  for(let i=0;i<n;i++){const bx=(i-(n-1)/2)*GAP,a=S.spin+i*2.1,k=clamp((S.rate-8)/16,0,1);
@@ -633,7 +640,7 @@ function hud(){
  $('meter').className='meter'+(S.over>0?' over':'');$('mlabel').textContent=S.over>0?'Infinite energy! Smash through everything':'Paradox '+Math.floor(e*100)+'%';
  const pill=(id,on,text,q)=>{const e=$(id);e.hidden=!on;if(on){if(e.firstChild.textContent!==text)e.firstChild.textContent=text;e.lastChild.style.transform='scaleX('+clamp(q,0,1)+')'}};
  pill('pmult',S.mult>1,'Butter x'+S.mult,S.multT/MULTTIME);pill('ptop',!!S.jam,'Jam',S.jam?(S.jam.b-S.x)/(S.jam.b-S.jam.a):0);
- let h='';if(save.best<120&&!S.dead){const o=S.obs.find(o=>o.x>S.x-60);if(o&&o.x-S.x<560&&S.n<12)h=o.type==='drip'?'Hold to drop below':o.type==='hang'?'Hold to sink under':o.type==='tall'?(S.hold?(S.charge>.6&&o.x-S.x<290?'Let go to spring over!':'Keep holding'):S.air?'':'Hold, then let go'):'Float over, don’t hold'}
+ let h='';if(save.best<120&&!S.dead){const o=S.obs.find(o=>o.x>S.x-60);if(o&&o.x-S.x<560&&S.n<12)h=o.type==='drip'?(S.hold?(S.charge>.6&&o.x-S.x<230?'Let go to spring past!':'Keep holding'):S.air?'':'Hold, then let go'):S.jam&&o.type==='tall'?'Hold to crouch up':o.type==='hang'?'Hold to sink under':o.type==='tall'?(S.hold?(S.charge>.6&&o.x-S.x<290?'Let go to spring over!':'Keep holding'):S.air?'':'Hold, then let go'):'Float over, don’t hold'}
  const el=$('hint');if(el.textContent!==h)el.textContent=h;el.hidden=!h||paused}
 $('play').onclick=()=>start(true);$('again').onclick=start;$('fresh').onclick=()=>{save.at=0;start()};$('pause').onclick=()=>setPause(true);$('resume').onclick=()=>setPause(false);
 $('quit').onclick=()=>{paused=false;S.why='';finish()};
