@@ -80,7 +80,7 @@ h1{font-size:clamp(34px,10vw,58px);text-align:center;color:var(--cream);text-sha
 <div class="ui" id="home"><h1>Purrpetual Motion</h1><p>Together, neither can land. Apart, they both do. You need both.</p>
  <button class="go" id="play">Start</button><div class="more"><button class="plain" id="fresh" hidden>Start from the beginning</button><button class="plain" id="phome">Pick a level</button></div></div>
 <div class="ui" id="paused" hidden><div class="sheet"><h2>Cat nap</h2><p>Paused. Nobody is landing any time soon.</p><p class="keys" id="keys" hidden>Arrows to move, Space to jump, X to throw, drop or summon the toast.</p><button class="go" id="resume">Keep going</button><button class="plain" id="back">Back to the last cushion</button><button class="plain" id="music">Music: on</button><button class="plain" id="ppause">Pick a level</button></div></div>
-<div class="ui" id="parts" hidden><div class="sheet"><h2>Pick a level</h2><p>Every level you have reached so far.</p><div id="plist"></div><button class="plain" id="pclose">Back</button></div></div>
+<div class="ui" id="parts" hidden><div class="sheet"><h2>Pick a level</h2><p id="pnote">Every level you have reached so far.</p><div id="plist"></div><button class="plain" id="pclose">Back</button></div></div>
 <div class="ui" id="end" hidden><div class="sheet"><h2>Time for a nap</h2><p id="etext"></p>
  <div class="stats"><div><b class="num" id="et"></b><span>time</span></div><div><b class="num" id="eb"></b><span>butter</span></div><div><b class="num" id="ef"></b><span>sardines</span></div><div><b class="num" id="el"></b><span>lives used</span></div></div>
  <button class="go" id="again">Play again</button></div></div>
@@ -185,7 +185,7 @@ for(const c of OBJ.cuke)c.end=(c.sec+c.to)*T+T/2;for(const c of OBJ.gate)c.to=[(
 const LEVEL=WIDE*T,FISH=grid.flat().filter(c=>c==='f').length,PATS=grid.flat().filter(c=>c==='o').length;
 
 /* ---------- save and sound ---------- */
-const KEY='purradox.v1';let save={v:3,cp:0,got:[],time:0,lost:0,best:0,mute:false,music:true,top:0,skip:0};
+const KEY='purradox.v1';let save={v:3,cp:0,got:[],time:0,lost:0,best:0,mute:false,music:true,top:0,skip:0,all:0};
 const load=o=>{if(o&&typeof o==='object')save={...save,...o,v:3,best:o.v===3?o.best||0:0};if(!Array.isArray(save.got))save.got=[];save.cp=clamp(save.cp|0,0,cps.length-1);save.top=clamp(Math.max(save.top|0,save.cp),0,cps.length-1)};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const store=()=>{if(quiet)return;if(S&&S.mode==='run'&&!S.test){save.cp=S.cp;save.top=Math.max(save.top,S.cp);save.got=[...S.got];save.time=S.time;save.lost=S.lost}try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
@@ -623,14 +623,21 @@ let paused=false,dtDraw=0,shown='';
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function show(id){for(const s of['home','paused','parts','end'])$(s).hidden=s!==id;const run=id==='run';for(const s of['hud','pad','acts','pause'])$(s).hidden=!run;shown=''}
 function homeScreen(){const a=S?S.p.a:0,t=S?S.t:0;reset(0,true);S.p.x=STAGE;S.p.a=a;S.t=t;$('play').textContent=save.cp?'Continue':'Start';$('fresh').hidden=!save.cp;drawPick();show('home')}
-const drawPick=()=>{for(const id of['phome','ppause'])$(id).hidden=!DEV&&!save.top};
+const drawPick=()=>{for(const id of['phome','ppause'])$(id).hidden=!DEV&&!save.top&&!save.all};
+/* a little secret on the opening page: the cat three times, then the title twice, opens every level. The same again closes them */
+let taps='',tapAt=0;
+addEventListener('pointerdown',e=>{if(S?.mode!=='home'||$('home').hidden)return;
+ const cat=Math.hypot(e.clientX-(STAGE-cam)*k,e.clientY-(OY+HOVERY)*k)<Math.max(48,80*k),r=$('home').querySelector('h1').getBoundingClientRect(),
+  title=e.clientX>r.left-8&&e.clientX<r.right+8&&e.clientY>r.top-8&&e.clientY<r.bottom+8,on=e.target.closest?.('button')?'x':title?'t':cat?'c':'x';
+ if(e.timeStamp-tapAt>3000)taps='';tapAt=e.timeStamp;taps=(taps+on).slice(-5);
+ if(taps==='ccctt'){taps='';save.all=save.all?0:1;wake();save.all?sfx.cat():sfx.hop();say(save.all?'Meow!':'Zzz',STAGE,HOVERY-95);if(save.all)burst(STAGE,HOVERY,20,'#ffd44d',260);drawPick();store()}});
 function start(fresh){wake();clearKeys();if(fresh)Object.assign(save,{cp:0,got:[],time:0,lost:0,skip:0});reset(save.cp,true);S.mode='run';S.pj=S.pf=1;press.j=press.f=0;paused=false;show('run')}
 /* DEV is the private copy: it can jump to every level, and nothing in such a run is saved over the real game.
    In the public game the list holds the levels reached so far, and picking one carries the real game on from there */
 const DEV=false;
 const PARTS=['Over the water','The cat alone','High or low','Toast on the button','Wheels and a lift','Three doors','Lights out','Cable cars','Magnets','The endless wheel','Desk toys','Power station','Spring loaded','No friction','Toast raft','Round and round','Lightning rod','The big machine'];
-let partsFrom='home';const openParts=from=>{partsFrom=from;[...$('plist').children].forEach((b,i)=>{b.hidden=!DEV&&i>save.top});show('parts')};
-function startPart(i){if(!DEV){store();if(i>save.cp)save.skip=1;save.cp=i;start();store();return}wake();clearKeys();reset(i,false);S.mode='run';S.test=1;S.pj=S.pf=1;press.j=press.f=0;paused=false;show('run')}
+let partsFrom='home';const openParts=from=>{partsFrom=from;[...$('plist').children].forEach((b,i)=>{b.hidden=!DEV&&i>save.top&&!save.all});if(!DEV)$('pnote').textContent=save.all?'All levels. Your saved game stays as it is.':'Every level you have reached so far.';show('parts')};
+function startPart(i){if(!DEV&&!save.all){store();if(i>save.cp)save.skip=1;save.cp=i;start();store();return}wake();clearKeys();reset(i,false);S.mode='run';S.test=1;S.pj=S.pf=1;press.j=press.f=0;paused=false;show('run')}
 function resumeRun(o){reset(clamp(o.cp|0,0,cps.length-1),false);S.mode='run';S.test=o.test;S.got=new Set(o.got);S.time=+o.time||0;S.lost=o.lost|0;S.pj=S.pf=1;fontsReady=true;paused=true;show('paused')}
 function setPause(q){if(q)drawPick();if(S.mode!=='run'||S.win)return;paused=q;clearKeys();store();show(q?'paused':'run')}
 function finish(){const count=c=>[...S.got].filter(q=>grid[Math.floor(q/ROWS)][q%ROWS]===c).length,b=count('o'),f=count('f'),n=S.time,first=!save.best,skip=save.skip&&!S.test,rec=!skip&&(first||n<save.best);
