@@ -3,7 +3,7 @@
 <title>Purrpetual Motion</title>
 <meta name="description" content="A puzzle platformer. Cats land on their feet, toast lands butter down. Strapped together, neither can land, so they hover. Split them up and they both do.">
 <meta property="og:title" content="Purrpetual Motion">
-<meta property="og:description" content="A cat, a slice of buttered toast, and eighteen levels of things that never stop.">
+<meta property="og:description" content="A cat, a slice of buttered toast, and twelve levels of things that never stop.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://talmiller2.github.io/purrpetual-motion/preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -93,14 +93,16 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)'),INK='#3a1f14';
 
 /* ---------- tuning (one tile is T units, speeds are units a second) ---------- */
 const T=40,ROWS=12,PW=34,SOLO=36,BOTH=50; // the cat alone fits under one tile, with toast on its back it does not
-const RUN=205,DRIFT=195,GRAV=1900,JUMP=690,FALL=640,CLIMB=140,SPIN=9,SPRING=1020,SLIDE=300; // SPIN: how fast the pair turns, always the same, in radians a second
+const RUN=205,DRIFT=195,GRAV=1900,JUMP=690,FALL=640,CLIMB=140,SPIN=9,SPRING=1020,SLIDE=300,SURF=390,BUTTER=24*T,CLING=130,QUEASY=4; // SURF: riding the toast, for BUTTER units before it runs dry. QUEASY: seconds of spinning the cat can stomach. SPIN: how fast the pair turns, always the same, in radians a second
 
 /* ---------- the level ----------
-   # solid   P scratching post, climbable   ^ forks on the floor   w water   o butter   f sardine   i ice */
-const grid=[],signs=[],cps=[],OBJ={eng:[],door:[],plate:[],lift:[],cuke:[],jet:[],fan:[],lamp:[],car:[],magnet:[],wheel:[],pend:[],cradle:[],spring:[],river:[],gate:[],coil:[]},DARK=[];
+   # solid   P scratching post, climbable   ^ forks on the floor   w water   o butter   f sardine   i ice   C carpet, a ceiling to walk on */
+const grid=[],signs=[],cps=[],OBJ={eng:[],door:[],plate:[],lift:[],cuke:[],jet:[],fan:[],lamp:[],car:[],magnet:[],wheel:[],pend:[],cradle:[],spring:[],river:[],gate:[],coil:[],box:[],eye:[]},DARK=[];
 let off=0,goal=0,WIDE=0;const ROOMX=[];
 const at=(x,y)=>y<0||y>=ROWS||x<0||x>=WIDE?'#':grid[x][y];
-function section(w,build){for(let x=0;x<w;x++)grid.push([...'#..........#']);WIDE+=w;ROOMX.push(off*T);
+/* the levels are written below in the order they were made. These are the ones in the game, in playing order; the others are kept in reserve */
+const ORDER=[0,18,22,20,19,12,14,21,15,16,9,17],MADE=[],section=(w,build)=>MADE.push([w,build]);
+function place(w,build){for(let x=0;x<w;x++)grid.push([...'#..........#']);WIDE+=w;ROOMX.push(off*T);
  const o=off,put=(c,x0,x1,y0,y1=y0)=>{for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)grid[o+x][y]=c};
  build({put,forks:(a,b)=>put('^',a,b,10),pats:(y,...xs)=>xs.forEach(x=>put('o',x,x,y)),
   sign:(x,y,...lines)=>signs.push({x:(o+x)*T,y:y*T,lines}),cp:x=>cps.push((o+x+.5)*T),add:(k,x,d={})=>OBJ[k].push({x:(o+x)*T,sec:o,...d}),o});off+=w}
@@ -176,17 +178,45 @@ section(56,({put,forks,pats,sign,cp,add})=>{ // a lightning rod: the spark goes 
  add('coil',40.500,{r:105});add('plate',40,{id:9});add('door',45,{id:9});sign(35.500,3.500,'Two jobs,','one toast');pats(10,42,48,49)});
 section(96,({put,forks,pats,sign,cp,add})=>{ // one last machine with a bit of everything, then bed
  cp(1);sign(4.500,3.500,'One last','big machine');add('spring',8);put('#',12,13,5,10);pats(4,12,13);forks(14,20);pats(3,16,18);
- put('i',23,32,11);add('door',30,{id:10,slot:1});add('plate',33,{id:10});pats(10,24,35);
+ put('i',23,32,11);add('door',30,{id:10,slot:1});add('plate',33,{id:10});sign(25.500,3.500,'Ice! Slide the toast','under the door');pats(10,24,35);
  forks(41,45);add('coil',43.500,{r:105});pats(7,41,43,45);
  put('w',50,66,11);add('river',50,{w:17,v:110});put('#',55,62,1,9);pats(10,57,59);sign(48,3.500,'Nearly home');put('f',64,64,6);
  add('spring',70);add('gate',73,{y:145,to:[79,110],c:1});put('#',75,76,1,10);put('w',80,84,11);pats(3,81,83);goal=(off+89)*T;put('#',95,95,1,10)});
+section(66,({put,forks,pats,sign,cp,add})=>{ // butter side down is slippery side down: ride the toast
+ cp(1);sign(5,3,'Butter is slippery.','{H} the toast,','jump on, hold right');forks(14,30);put('#',18,28,1,8);pats(10,18,20,22,24,26);put('^',18,28,10);pats(9,19,21,23,25,27);
+ add('cuke',33,{to:37});sign(35,3.500,'Nothing stops','a cat on toast');put('#',42,49,8,10);sign(46,2.500,'Ride off','the edge!');forks(52,60);pats(7,44,46);pats(8,52,54);pats(9,56,58);put('f',50,50,6)});
+section(58,({put,forks,pats,sign,cp,add})=>{ // too much spinning turns the stomach
+ cp(1);sign(5,3.500,'Spin too long','and up it comes');put('#',13,14,6,10);sign(11,1.800,'...and up you go');pats(5,13,14);pats(3,10,11);
+ sign(23,3.500,'A mess on the forks','is safe to stand on');forks(25,27);put('#',30,33,1,9);pats(10,31,32,33);
+ add('cuke',36,{to:39});add('cuke',38,{to:41});put('w',44,51,11);put('#',47,48,6,10);pats(5,47,48);put('f',45,45,3);pats(10,53,54)});
+section(62,({put,forks,pats,sign,cp,add})=>{ // the cat in the box is in two places until somebody looks
+ cp(1);sign(5,3,'Leave the toast.','Is the cat in the','box? Yes and no');put('#',8,10,1,9);add('box',9.500,{to:[12.500,200]});
+ put('#',11,24,5);put('#',27,38,5);put('^',17,18,4);forks(21,22);pats(3,17,18);pats(8,21,22);sign(18,7.500,'One cat, two places');put('^',30,34,4);pats(10,28,30,32);pats(3,27,28);sign(32,7.500,'One of them is fine');add('eye',39.500);
+ put('#',43,45,1,9);add('box',44.500,{to:[47.500,200]});put('#',46,56,5);forks(48,54);put('^',50,51,4);pats(3,48,50,51,53);put('f',55,55,3);add('eye',59)});
+section(62,({put,forks,pats,sign,cp,add})=>{ // two cats, one set of buttons, doors that need both
+ cp(1);sign(5,3.500,'Each cat opens','the other door');put('#',8,10,1,9);add('box',9.500,{to:[12.500,200]});put('#',11,53,5);
+ add('plate',16,{id:11,w:5,y:200});add('door',15,{id:11,lane:2});add('plate',22,{id:12,w:5});add('door',27,{id:12,lane:1});pats(3,18,20);pats(10,23,25);
+ put('^',33,34,4);forks(37,38);pats(2,33,34);pats(8,37,38);sign(35.500,7.500,'Wait for each other');add('jet',30,{t0:0});
+ add('plate',44,{id:13,w:6,y:200});add('door',43,{id:13,lane:2});add('plate',45,{id:14,w:5});add('door',50,{id:14,lane:1});put('f',47,47,3);add('eye',56)});
+section(62,({put,forks,pats,sign,cp,add})=>{ // claws and carpet: a cat alone can walk on the ceiling
+ cp(1);sign(5,3,'Too windy to spin.','A cat alone sticks','to carpet');forks(11,23);put('#',11,24,1,6);put('C',11,24,7);add('fan',26,{from:9});pats(8,13,15,17,19,21,23);
+ put('#',31,31,1);put('P',31,31,2,9);put('C',32,49,1);sign(28,3,'Under, then','up the back');put('w',35,49,11);add('fan',51,{from:33});add('jet',41,{t0:.3});pats(2,35,37,39,44,46);put('f',48,48,2);sign(37,5.500,'Jump to let go');pats(10,55,56)});
+for(const i of ORDER)place(...MADE[i]);
 for(const c of OBJ.car)c.path=[[c.x,c.y],...c.path.map(([x,y])=>[(c.sec+x)*T,y])];
-for(const c of OBJ.cuke)c.end=(c.sec+c.to)*T+T/2;for(const c of OBJ.gate)c.to=[(c.sec+c.to[0])*T,c.to[1]];for(const f of OBJ.fan)f.from=(f.sec+f.from)*T;
+for(const c of OBJ.cuke)c.end=(c.sec+c.to)*T+T/2;for(const c of OBJ.box){c.y??=11*T;c.to=[(c.sec+c.to[0])*T,c.to[1]]}for(const d of OBJ.door){d.top=d.lane===2?6*T:T;d.bot=d.lane===1?5*T:11*T}
+for(const l of OBJ.plate){l.y??=11*T;l.w??=1}
+for(const c of OBJ.gate)c.to=[(c.sec+c.to[0])*T,c.to[1]];for(const f of OBJ.fan)f.from=(f.sec+f.from)*T;
 const LEVEL=WIDE*T,FISH=grid.flat().filter(c=>c==='f').length,PATS=grid.flat().filter(c=>c==='o').length;
 
 /* ---------- save and sound ---------- */
-const KEY='purradox.v1';let save={v:3,cp:0,got:[],time:0,lost:0,best:0,mute:false,music:true,top:0,skip:0,all:0};
-const load=o=>{if(o&&typeof o==='object')save={...save,...o,v:3,best:o.v===3?o.best||0:0};if(!Array.isArray(save.got))save.got=[];save.cp=clamp(save.cp|0,0,cps.length-1);save.top=clamp(Math.max(save.top|0,save.cp),0,cps.length-1)};
+const KEY='purradox.v1';let save={v:5,cp:0,got:[],time:0,lost:0,best:0,mute:false,music:true,top:0,skip:0,all:0};
+const WAS={3:[...Array(18).keys()],4:[0,1,18,22,2,19,12,20,3,14,7,4,6,21,13,8,15,5,9,16,10,11,17]};
+const reorder=o=>{if(!o||o.v>=5)return o;const was=WAS[o.v===4?4:3],from=[];let x=0;for(const i of was){from.push(x);x+=MADE[i][0]}
+ const now=i=>ORDER.indexOf(was[i]),cp=clamp(o.cp|0,0,was.length-1),top=clamp(Math.max(o.top|0,cp),0,was.length-1);
+ let at=now(cp);for(let i=cp;at<0;)at=now(--i)<0?-1:Math.min(now(i)+1,ORDER.length-1); // a level that is gone: go on from the one after the last level played that is still there
+ const got=(Array.isArray(o.got)?o.got:[]).flatMap(q=>{const X=Math.floor(q/ROWS),i=from.findLastIndex(a=>a<=X),n=now(i);return n<0?[]:[(ROOMX[n]/T+X-from[i])*ROWS+q%ROWS]});
+ return{...o,cp:at,top:Math.max(at,...was.slice(0,top+1).map((_,i)=>now(i))),got}};
+const load=o=>{o=reorder(o);if(o&&typeof o==='object')save={...save,...o,v:5,best:o.v===5?o.best||0:0};if(!Array.isArray(save.got))save.got=[];save.cp=clamp(save.cp|0,0,cps.length-1);save.top=clamp(Math.max(save.top|0,save.cp),0,cps.length-1)};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const store=()=>{if(quiet)return;if(S&&S.mode==='run'&&!S.test){save.cp=S.cp;save.top=Math.max(save.top,S.cp);save.got=[...S.got];save.time=S.time;save.lost=S.lost}try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 let ac,master,spinG,musicG,quiet=false;
@@ -217,8 +247,13 @@ const TUNES=[
  {bpm:108,beats:3,key:50,scale:MAJ,chords:[0,3,4,0],voice:'thumb',arp:[0,.5,1,1.500,2,2.500],a:[0,4,1.500,5,2,4],b:[0,2,2,1],c:[0,7,1,5,2,4]},                // toast raft: rippling
  {bpm:82,key:51,scale:LYD,chords:[0,2,4,1],voice:'flute',arp:[.5,1,2.500,3],a:[0,0,1,2,2,4,3,6],b:[0,6,1,4,2,2,3,0],c:[0,7,1.500,4,3,7]},                      // round and round: up and down the same stairs
  {bpm:68,key:47,scale:MIN,chords:[0,5,3,4],voice:'thumb',arp:[1.500,3],a:[0,2,.5,4,2,2],b:[0,1,2,0],c:[0,7,.5,5,1,4,2.500,2]},                                 // lightning rod: a far-off storm
- {bpm:86,key:53,scale:MAJ,chords:[0,4,5,3],voice:'box',arp:[0,.5,1,2,2.500,3],a:[0,2,1,4,1.500,5,2.500,7],b:[0,7,1.500,4,2.500,2],c:[0,9,1,7,2,5,3,4]}];     // the big machine
-async function renderMusic(k){const u=TUNES[k],B=u.beats||4,b=60/u.bpm,bar=b*B,len=bar*16,rate=24000,n=Math.round(len*rate),c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,n+rate*3,rate);
+ {bpm:86,key:53,scale:MAJ,chords:[0,4,5,3],voice:'box',arp:[0,.5,1,2,2.500,3],a:[0,2,1,4,1.500,5,2.500,7],b:[0,7,1.500,4,2.500,2],c:[0,9,1,7,2,5,3,4]},     // the big machine
+ {bpm:112,key:52,scale:MIX,chords:[0,3,0,4],voice:'marimba',arp:[.5,1.500,2.500,3.500],a:[0,4,.5,5,1.500,4,2.500,2],b:[0,2,1,4,2,0],c:[0,7,1,5,1.500,4,3,2]}, // butter board: a day at the beach
+ {bpm:90,beats:3,key:49,scale:LYD,chords:[0,1,0,2],voice:'flute',arp:[0,1,2],a:[0,2,1,3,2,4],b:[0,5,1,4,2,3],c:[0,7,1,6,2,5]},                              // spin sickness: a queasy waltz
+ {bpm:72,key:51,scale:DOR,chords:[0,2,3,1],voice:'glass',arp:[.5,1,2.500],a:[0,4,.5,4,2,2,2.500,2],b:[0,1,1.500,3],c:[0,7,.5,7,2,4,2.500,4]},                 // the box: every note twice
+ {bpm:80,key:54,scale:MIN,chords:[0,2,5,4],voice:'marimba',arp:[0,1.500,3],a:[0,2,.75,4,2,2,2.750,4],b:[0,4,.75,2,2,1],c:[0,7,.75,5,2,4,2.750,2]},            // two cats
+ {bpm:84,key:58,scale:DOR,chords:[0,3,0,4],voice:'thumb',arp:[1,2.500],a:[0,4,.5,3,1,2,2.500,0],b:[0,2,1.500,4,3,5],c:[0,7,.5,6,1,5,2.500,4]}];                 // ceiling cat: on tiptoe
+async function renderMusic(k){const u=TUNES[ORDER[k]],B=u.beats||4,b=60/u.bpm,bar=b*B,len=bar*16,rate=24000,n=Math.round(len*rate),c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,n+rate*3,rate);
  const Z=u.scale.length,pitch=d=>u.key+12*Math.floor(d/Z)+u.scale[(d%Z+Z)%Z],hz=m=>440*2**((m-69)/12);
  const note=(m,t,v,d,wave='sine',soft=.006,wob=0)=>{const o=c.createOscillator(),a=c.createGain();o.type=wave;o.frequency.value=hz(m);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+soft);a.gain.setTargetAtTime(0,t+soft,d/4);
   if(wob){const w=c.createOscillator(),q=c.createGain();w.frequency.value=4.500;q.gain.value=wob;w.connect(q).connect(o.detune);w.start(t);w.stop(t+d+1)}o.connect(a).connect(c.destination);o.start(t);o.stop(t+d+soft+.2)};
@@ -240,7 +275,7 @@ async function renderMusic(k){const u=TUNES[k],B=u.beats||4,b=60/u.bpm,bar=b*B,l
 const tunes=new Map();let tune=null,playing=-1;
 function tuneFor(k){if(!tunes.has(k)){tunes.set(k,renderMusic(k).then(({loop,rate})=>{const b=ac.createBuffer(1,loop.length,rate);b.getChannelData(0).set(loop);return b}));for(const o of tunes.keys())if(tunes.size>3&&o!==k&&o!==playing)tunes.delete(o)}return tunes.get(k)}
 function playTune(k){if(k===playing)return;playing=k;tuneFor(k).then(b=>{if(k!==playing)return;const t=ac.currentTime,old=tune;if(old){old.g.gain.setTargetAtTime(0,t,.5);old.s.stop(t+3)}
-  const s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;s.loop=true;v.gain.value=0;v.gain.setTargetAtTime(1,t+(old?.6:0),.5);s.connect(v).connect(musicG);s.start(t+(old?.5:0));tune={s,g:v};if(k+1<TUNES.length)setTimeout(()=>tuneFor(k+1).catch(()=>{}),4000)}).catch(()=>{})}
+  const s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;s.loop=true;v.gain.value=0;v.gain.setTargetAtTime(1,t+(old?.6:0),.5);s.connect(v).connect(musicG);s.start(t+(old?.5:0));tune={s,g:v};if(k+1<ORDER.length)setTimeout(()=>tuneFor(k+1).catch(()=>{}),4000)}).catch(()=>{})}
 function wake(){
  if(ac){if(ac.state!=='running')ac.resume().catch(()=>{});return}
  try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=save.mute?0:.5;master.connect(ac.destination);
@@ -252,35 +287,50 @@ function tone(f0,f1,d,type='sine',v=.25,at=0){if(!ac||save.mute||quiet)return;co
  o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(v,t+.015);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(master);o.start(t);o.stop(t+d+.02)}
 const sfx={jump:()=>tone(240,520,.16,'triangle',.22),hop:()=>tone(420,260,.12,'triangle',.2),toast:()=>{tone(300,900,.22,'triangle',.22);tone(900,1100,.1,'sine',.1,.18)},cat:()=>{tone(520,860,.1,'sawtooth',.07);tone(860,400,.2,'sawtooth',.07,.1)},
  pat:()=>tone(880+60*(S.combo%8),1320+60*(S.combo%8),.09,'sine',.13),fish:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f*1.01,.2,'square',.08,i*.07)),snap:()=>{tone(400,800,.08,'square',.08);tone(800,1200,.12,'square',.08,.07)},over:()=>[523,659,880].forEach((f,i)=>tone(f,f*1.02,.14,'triangle',.12,i*.05)),
- yowl:()=>{tone(900,1300,.1,'sawtooth',.12);tone(1300,320,.4,'sawtooth',.12,.09)},bonk:()=>tone(240,60,.16,'square',.16),land:()=>tone(130,70,.07,'sine',.2),boing:()=>{tone(170,520,.2,'triangle',.2);tone(340,760,.14,'sine',.07,.05)},gate:()=>{tone(300,720,.16,'sine',.14);tone(720,360,.18,'sine',.09,.1)},splash:()=>{tone(700,120,.22,'sine',.28);tone(260,70,.35,'triangle',.2,.05);[0,1,2,3].forEach(i=>tone(320+i*70,560+i*80,.07,'sine',.1,.4+i*.13))},splat:()=>tone(180,70,.1,'sine',.3),
+ yowl:()=>{tone(900,1300,.1,'sawtooth',.12);tone(1300,320,.4,'sawtooth',.12,.09)},bonk:()=>tone(240,60,.16,'square',.16),land:()=>tone(130,70,.07,'sine',.2),sick:()=>{tone(190,70,.45,'sawtooth',.09);tone(420,120,.5,'triangle',.16,.05);[0,1,2].forEach(i=>tone(300-i*60,180-i*40,.09,'sine',.14,.18+i*.12))},surf:()=>{tone(260,900,.35,'sine',.14);tone(520,1300,.3,'triangle',.05,.08)},boing:()=>{tone(170,520,.2,'triangle',.2);tone(340,760,.14,'sine',.07,.05)},gate:()=>{tone(300,720,.16,'sine',.14);tone(720,360,.18,'sine',.09,.1)},splash:()=>{tone(700,120,.22,'sine',.28);tone(260,70,.35,'triangle',.2,.05);[0,1,2,3].forEach(i=>tone(320+i*70,560+i*80,.07,'sine',.1,.4+i*.13))},splat:()=>tone(180,70,.1,'sine',.3),
  door:()=>tone(90,180,.25,'square',.08),cp:()=>{tone(400,800,.1,'square',.08);tone(800,1200,.14,'square',.08,.09)}};
 
 /* ---------- state ---------- */
 let S;const keys={l:0,r:0,j:0,f:0},press={j:0,f:0}; // press remembers a tap that starts and ends between two frames
-const machines=()=>({eng:OBJ.eng.map(e=>({...e,q:0,on:0,spin:0,a:0})),door:OBJ.door.map(d=>({...d,open:0,was:0})),plate:OBJ.plate.map(d=>({...d,on:0})),lift:OBJ.lift.map(r=>({...r,cy:r.y,dy:0,up:1,wait:0})),cuke:OBJ.cuke.map(c=>({...c,cx:c.x+T/2,dir:1,dead:0})),jet:OBJ.jet.map(j=>({...j})),fan:OBJ.fan.map(f=>({...f})),lamp:OBJ.lamp.map(l=>({...l,lit:0})),car:OBJ.car.map(c=>({...c,cx:c.x,cy:c.y,d:0,cool:0,wait:0})),wheel:OBJ.wheel.map(w=>({...w,a:0,da:0})),magnet:OBJ.magnet,pend:OBJ.pend,cradle:OBJ.cradle,spring:OBJ.spring.map(o=>({...o,q:0})),river:OBJ.river,gate:OBJ.gate,coil:OBJ.coil.map(c=>({...c,q:0,on:0}))});
-const newCat=x=>({x,y:11*T-BOTH/2,vx:0,vy:0,h:BOTH,on:1,face:1,coyote:0,buf:0,wall:0,lock:0,hover:0,a:0,ph:0,land:0,hy:0,jumped:0,car:null,tray:null,via:null});
+const machines=()=>({eng:OBJ.eng.map(e=>({...e,q:0,on:0,spin:0,a:0})),door:OBJ.door.map(d=>({...d,open:0,was:0})),plate:OBJ.plate.map(d=>({...d,on:0})),lift:OBJ.lift.map(r=>({...r,cy:r.y,dy:0,up:1,wait:0})),cuke:OBJ.cuke.map(c=>({...c,cx:c.x+T/2,dir:1,dead:0})),jet:OBJ.jet.map(j=>({...j})),fan:OBJ.fan.map(f=>({...f})),lamp:OBJ.lamp.map(l=>({...l,lit:0})),car:OBJ.car.map(c=>({...c,cx:c.x,cy:c.y,d:0,cool:0,wait:0})),wheel:OBJ.wheel.map(w=>({...w,a:0,da:0})),magnet:OBJ.magnet,pend:OBJ.pend,cradle:OBJ.cradle,box:OBJ.box.map(b=>({...b,used:0})),eye:OBJ.eye.map(e=>({...e,seen:0})),goo:[],spring:OBJ.spring.map(o=>({...o,q:0})),river:OBJ.river,gate:OBJ.gate,coil:OBJ.coil.map(c=>({...c,q:0,on:0}))});
+const newCat=x=>({x,y:11*T-BOTH/2,vx:0,vy:0,h:BOTH,on:1,face:1,coyote:0,buf:0,wall:0,lock:0,hover:0,a:0,ph:0,land:0,hy:0,jumped:0,car:null,tray:null,via:null,cling:0,sick:0,rise:0,kicked:0});
 /* toast: on the cat's back, flying after a throw, resting butter down, or on its way back when called */
-const newToast=()=>({s:'on',x:0,y:0,vx:0,vy:0,a:0,on:'',t:0,via:null,hops:0});
-function reset(cp,keep){S={mode:'home',t:0,cp,got:new Set(keep?save.got:[]),time:keep?save.time:0,lost:keep?save.lost:0,combo:0,comboT:0,parts:[],pops:[],dead:0,win:0,shake:0,p:newCat(cps[cp]),toast:newToast(),...machines(),pj:0,pf:0};cam=null}
-function respawn(){S.p=newCat(cps[S.cp]);S.toast=newToast();Object.assign(S,machines());S.dead=0;cam=null}
+const newToast=()=>({s:'on',x:0,y:0,vx:0,vy:0,a:0,on:'',t:0,via:null,hops:0,surf:0,butter:BUTTER});
+function reset(cp,keep){S={mode:'home',t:0,cp,got:new Set(keep?save.got:[]),time:keep?save.time:0,lost:keep?save.lost:0,combo:0,comboT:0,parts:[],pops:[],dead:0,win:0,shake:0,twin:null,p:newCat(cps[cp]),toast:newToast(),...machines(),pj:0,pf:0};cam=null}
+function respawn(){S.twin=null;S.p=newCat(cps[S.cp]);S.toast=newToast();Object.assign(S,machines());S.dead=0;cam=null}
 const key=(x,y)=>x*ROWS+y;
-const SOLID={'#':1,P:1,i:1};
+const SOLID={'#':1,P:1,i:1,C:1};
 const solid=(x,y)=>!!SOLID[at(x,y)];
 const boxHits=(l,t,r,b)=>{for(let x=Math.floor(l/T);x<=Math.floor((r-.001)/T);x++)for(let y=Math.floor(t/T);y<=Math.floor((b-.001)/T);y++)if(solid(x,y))return true;return false};
 function burst(x,y,n,c,v=200){if(quiet)return;for(let i=0;i<n;i++){const a=rnd(0,TAU);S.parts.push({x,y,vx:Math.cos(a)*rnd(.2,1)*v,vy:Math.sin(a)*rnd(.2,1)*v-60,r:rnd(2.5,6),c,l:rnd(.3,.75)})}}
 const say=(t,x=S.p.x,y=S.p.y-50)=>{if(!quiet)S.pops.push({t,x,y,l:1.3})};
-function die(why){if(S.dead||S.win)return;S.dead=.001;S.why=why;S.lost++;if(why==='w'){sfx.splash();burst(S.p.x,11*T+6,22,'#bfe8f7',230)}else{S.shake=calm.matches?0:.3;sfx.yowl();burst(S.p.x,S.p.y,18,'#fff6d6',300)}say({w:'Wet cat!',fork:'Forked!',cuke:'Cucumber!',jet:'Pssht!',ball:'Clonk!',zap:'Bzzzt!'}[why])}
+function die(why){if(S.dead||S.win)return;
+ if(S.twin){const p=S.p;look(S.twin);if(why==='w')sfx.splash();say('That one never was',p.x,p.y-40);return} // with two cats about, the other one turns out to be the real one
+ S.dead=.001;S.why=why;S.lost++;if(why==='w'){sfx.splash();burst(S.p.x,11*T+6,22,'#bfe8f7',230)}else{S.shake=calm.matches?0:.3;sfx.yowl();burst(S.p.x,S.p.y,18,'#fff6d6',300)}say({w:'Wet cat!',fork:'Forked!',cuke:'Cucumber!',jet:'Pssht!',ball:'Clonk!',zap:'Bzzzt!'}[why])}
+
+/* ---------- the box ----------
+   In the box the cat is in two places at once. Both do what the buttons say, until one gets hurt or somebody looks */
+function enterBox(b){const p=S.p,q=S.toast;b.used=1;setH(p,SOLO);p.hover=0;q.s='box';q.x=b.x;q.y=b.y-52;S.twin=newCat(b.to[0]);S.twin.h=SOLO;S.twin.y=b.to[1]-SOLO/2;p.vx=0;sfx.gate();say('Here AND there!');burst(p.x,p.y,14,'#c79bff',220);burst(S.twin.x,S.twin.y,14,'#c79bff',220)}
+function look(real){const gone=S.p===real?S.twin:S.p;S.p=real;S.twin=null;burst(gone.x,gone.y,20,'#c9d8ff',200);sfx.over();const q=S.toast;if(q.s==='box'){q.s='back';q.t=0}}
+const both=fn=>{const a=S.p,b=S.twin;fn();if(b&&S.twin===b){S.p=b;S.twin=a;fn();if(S.twin===a){S.p=a;S.twin=b}}};
+
+/* ---------- a sick cat ---------- */
+function throwUp(p){p.sick=0;sfx.sick();say(p.kicked?'Bleurgh. Empty.':'BLEURGH!');if(!p.kicked)p.rise=90;p.kicked=1;S.goo.push({x:p.x,y:p.y+18,vy:260,on:0,t:0});if(S.goo.length>8)S.goo.shift();burst(p.x,p.y+10,16,'#a9c94a',220)}
+function gooStep(dt){for(const o of S.goo){o.t+=dt;if(o.on)continue;o.vy+=GRAV*.6*dt;o.y+=o.vy*dt;const c=at(Math.floor(o.x/T),Math.floor(o.y/T));if(c==='w'){o.on=2;sfx.splat()}else if(SOLID[c]){o.on=1;o.t=0;o.y=Math.floor(o.y/T)*T;sfx.splat();burst(o.x,o.y-4,14,'#a9c94a',200)}
+  if(o.y>10*T)for(const c of S.cuke)if(!c.dead&&Math.abs(c.cx-o.x)<60){c.dead=.01;sfx.bonk();say('Eww!',c.cx,11*T-50)}}
+ S.goo=S.goo.filter(o=>o.on<2)}
+const gooed=x=>S.goo.some(o=>o.on===1&&o.y>10*T&&Math.abs(o.x-x)<66);
 
 /* ---------- the toast ---------- */
 const TW=24,TH=7; // half its width and half its thickness
 const setH=(p,h)=>{p.y+=(p.h-h)/2;p.h=h}; // the feet stay where they are
-const roomForTwo=p=>!boxHits(p.x-PW/2,p.y+p.h/2-BOTH,p.x+PW/2,p.y+p.h/2);
-function split(p){const q=S.toast;q.s='fly';q.t=q.hops=0;q.via=p.via;q.x=p.x;q.a=0;
+const roomForTwo=p=>p.cling?!boxHits(p.x-PW/2,p.y-p.h/2,p.x+PW/2,p.y-p.h/2+BOTH):!boxHits(p.x-PW/2,p.y+p.h/2-BOTH,p.x+PW/2,p.y+p.h/2);
+function split(p){const q=S.toast;q.s='fly';q.t=q.hops=q.surf=q.stuck=0;q.butter=BUTTER;q.via=p.via;q.x=p.x;q.a=0;
  if(p.hover){p.hover=0;if(p.car!=null){S.car[p.car].cool=1;p.car=null}p.vx*=.35;p.vy=0;q.y=p.y+(S.river.some(r=>p.x>r.x&&p.x<r.x+r.w*T)?BOTH/2+TH:4);q.vx=0;q.vy=60; /* over a river it drops below the paws, as a raft */q.a=p.a;setH(p,SOLO);sfx.cat()}
  else{q.y=p.y-BOTH/2+TH;q.vx=p.face*330;q.vy=-400;setH(p,SOLO);p.wall=0;sfx.hop()}}
-function strap(p){setH(p,BOTH);S.toast.s='on';p.land=.16;p.jumped=0;sfx.snap();burst(p.x,p.y-10,9,'#ffd44d',170)}
-function toastButton(p){const q=S.toast;
- if(q.s==='on')split(p);else if(q.s!=='back'){if(!roomForTwo(p)){say('No room for toast!');sfx.bonk();return}q.s='back';q.t=0;sfx.toast()}}
+function strap(p){if(p.cling){p.y+=(BOTH-p.h)/2;p.h=BOTH;p.cling=0;p.vy=0}else setH(p,BOTH);S.toast.surf=0;S.toast.s='on';p.land=.16;p.jumped=0;sfx.snap();burst(p.x,p.y-10,9,'#ffd44d',170)}
+function toastButton(p){const q=S.toast;if(S.twin){say('Which cat?');sfx.bonk();return}
+ if(q.s==='on')split(p);else if(q.s!=='back'){q.surf=0;if(!roomForTwo(p)){say('No room for toast!');sfx.bonk();return}q.s='back';q.t=0;sfx.toast()}}
 /* linked holes: go in at one end, come out at the other just as fast. via holds the end last used until you are clear of it */
 function through(o){for(const[i,c]of S.gate.entries())for(const e of[0,1]){const[x,y]=e?c.to:[c.x,c.y],id=i*2+e,dx=Math.abs(o.x-x),dy=Math.abs(o.y-y);
  if(o.via===id){if(dx>62||dy>62)o.via=null;continue}
@@ -291,20 +341,29 @@ function toastStep(dt){const q=S.toast,p=S.p;q.t+=dt;
  if(q.s==='back'){const dx=p.x-q.x,dy=p.y-p.h/2-q.y,d=Math.hypot(dx,dy),v=(650+1500*q.t)*dt;q.a+=dt*16;q.via=null;
   if(d<=v+10){if(roomForTwo(p)&&!p.wall)strap(p);else if(p.wall){q.x=p.x;q.y=p.y-p.h/2}else{q.s='fly';q.vx=q.vy=0}}else{q.x+=dx/d*v;q.y+=dy/d*v}}
  else if(q.s==='fly'){q.vy=Math.min(FALL+80,q.vy+GRAV*dt);const x0=q.x;q.x+=q.vx*dt;if(boxHits(q.x-TW,q.y-TH,q.x+TW,q.y+TH)){q.x=x0;q.vx*=-.2;if(boxHits(q.x-TW,q.y-TH,q.x+TW,q.y+TH)&&!boxHits(p.x-PW/2,q.y-TH,p.x+PW/2,q.y+TH))q.x=toward(q.x,p.x,200*dt)}
-  for(const d of S.door)if(d.open<.55&&x0+TW<=d.x+9&&q.x+TW>d.x+8&&!(d.slot&&q.y>11*T-20)){q.x=d.x+8-TW;q.vx=0}
+  for(const d of S.door)if(d.open<.55&&x0+TW<=d.x+9&&q.x+TW>d.x+8&&!(d.slot&&q.y>11*T-20)&&q.y>d.top&&q.y<d.bot){q.x=d.x+8-TW;q.vx=0}
   q.y+=q.vy*dt;/* it always turns butter side down in time */const want=Math.PI,near=q.t>.12;q.a=near?toward(q.a,want+Math.round((q.a-want)/TAU)*TAU,dt*13):q.a+dt*5;
   if(q.vy<0&&boxHits(q.x-TW+4,q.y-TH,q.x+TW-4,q.y+TH)){q.vy=0;q.y=(Math.floor((q.y-TH)/T)+1)*T+TH}
   if(q.vy>0){let top=1e9,on='';for(const o of[-TW+6,0,TW-6]){const x=Math.floor((q.x+o)/T),y=Math.floor((q.y+TH)/T),c=at(x,y);let Y=1e9,k='';if(SOLID[c]){Y=y*T;k='#'}else if(c==='^'){Y=y*T+11;k='^'}else if(c==='w'){Y=y*T+12;k='w'}if(Y<top){top=Y;on=k}}
    const sp=q.y+TH>=top&&S.spring.find(o=>Math.abs(o.x-q.x)<38&&q.y>10*T);if(sp){sp.q=1;q.y=top-TH;q.vy=-820;q.t=0;if(q.hops++<2)sfx.boing()}
-   else if(q.y+TH>=top){q.y=top-TH;q.s='rest';q.on=on;q.a=Math.PI;q.vy=0;if(on!=='#'||at(Math.floor(q.x/T),Math.floor((q.y+TH+4)/T))!=='i')q.vx=0;q.t=0;sfx.splat();burst(q.x,q.y+TH,9,'#ffd44d',170)}}
+   else if(q.y+TH>=top){q.y=top-TH;q.s='rest';q.on=on;q.a=Math.PI;q.vy=0;if(q.surf>0&&on!=='w'&&q.butter>0)q.surf=1;else if(q.surf=0,on!=='#'||at(Math.floor(q.x/T),Math.floor((q.y+TH+4)/T))!=='i')q.vx=0;q.t=0;sfx.splat();burst(q.x,q.y+TH,9,'#ffd44d',170)}}
   through(q)}
+ else if(q.s==='rest'&&q.surf){ /* the butter board: it glides over floor and forks alike, off edges too, until the butter is used up */
+  const row=x=>{let y=Math.floor((q.y-4)/T);while(y<ROWS-1&&!solid(x,y)&&at(x,y)!=='w')y++;return y},x=Math.floor(q.x/T),y=row(x),
+   top=(x,y)=>at(x,y)==='w'?y*T+12:at(x,y-1)==='^'?y*T-29:y*T,ends=[-TW+2,TW-2].map(o=>Math.floor((q.x+o)/T)).map(x=>top(x,row(x))).filter(t=>t>q.y+TH-31),want=Math.min(top(x,y),...ends)-TH;
+  q.butter-=Math.abs(q.vx)*dt;q.surf+=dt;if(!p.raft||q.butter<=0)q.vx=toward(q.vx,0,(q.butter<=0?900:p.on?1500:0)*dt);
+  if(Math.random()<dt*40&&!quiet)S.parts.push({x:q.x-Math.sign(q.vx)*20,y:q.y+TH-3,vx:-q.vx*.3+rnd(-30,30),vy:rnd(-150,-40),r:rnd(2,4.500),c:'#ffd44d',l:.4});
+  const dx=q.vx*dt,X=q.x+dx+Math.sign(dx)*TW,shut=S.door.some(d=>d.open<.55&&q.y>d.top&&q.y<d.bot&&q.x+TW<=d.x+9&&X>d.x+8);
+  if(want-q.y>40||at(x,y)==='w'&&want-q.y>5){q.s='fly';q.t=.13;q.vy=0;if(p.raft)p.vx=q.vx}
+  else if(shut||boxHits(q.x+dx-TW,q.y-TH,q.x+dx+TW,q.y+TH-1-Math.max(0,q.y-want))){q.stuck=Math.sign(q.vx);q.vx=0;q.surf=0;sfx.bonk()}
+  else{const y0=q.y;q.y=toward(q.y,want,Math.max(120,Math.abs(q.vx)*1.300)*dt);drag(q,dx);if(p.raft)p.y+=q.y-y0;q.on=at(x,y-1)==='^'?'^':'#';if(Math.abs(q.vx)<5&&q.surf>1.3)q.surf=0}}
  else if(q.s==='rest'){ // resting toast still slides on ice and floats down a river
   const r=q.on==='w'&&S.river.find(r=>q.x>r.x&&q.x<r.x+r.w*T),under=at(Math.floor(q.x/T),Math.floor((q.y+TH+4)/T));
   if(r)q.vx=toward(q.vx,r.v,160*dt);else if(q.vx)q.vx=toward(q.vx,0,(under==='i'?25:1500)*dt);
-  if(q.vx){const dx=q.vx*dt,X=q.x+dx+Math.sign(dx)*TW,shut=S.door.some(d=>d.open<.55&&!d.slot&&q.x+TW<=d.x+9&&X>d.x+8);
+  if(q.vx){const dx=q.vx*dt,X=q.x+dx+Math.sign(dx)*TW,shut=S.door.some(d=>d.open<.55&&!d.slot&&q.y>d.top&&q.y<d.bot&&q.x+TW<=d.x+9&&X>d.x+8);
    if(shut||boxHits(q.x+dx-TW,q.y-TH,q.x+dx+TW,q.y+TH-1))q.vx=0;else{drag(q,dx);if(q.on==='#'&&!solid(Math.floor(q.x/T),Math.floor((q.y+TH+4)/T))){q.s='fly';q.t=0}}}}
  /* a flying toast knocks out cucumbers */
- if(q.s==='fly'||q.s==='back')for(const c of S.cuke)if(!c.dead&&Math.abs(c.cx-q.x)<44&&q.y>11*T-46){c.dead=.01;sfx.bonk();say('Bonk!',c.cx,11*T-50);burst(c.cx,11*T-12,12,'#6fae4c',220)}}
+ if(q.s==='fly'||q.s==='back'||q.surf)for(const c of S.cuke)if(!c.dead&&Math.abs(c.cx-q.x)<44&&q.y>11*T-46){c.dead=.01;sfx.bonk();say('Bonk!',c.cx,11*T-50);burst(c.cx,11*T-12,12,'#6fae4c',220)}}
 
 /* ---------- one step of the world ---------- */
 function machinesStep(dt){
@@ -312,13 +371,13 @@ function machinesStep(dt){
  for(const e of S.eng){const spin=p.hover&&Math.abs(p.x-e.x)<46&&Math.abs(p.y-e.y)<62;
   if(spin){const full=e.q>=1;e.q=Math.min(1,e.q+dt/1.1);e.on=1;if(!full&&e.q>=1){sfx.cp();say('Fully wound!',e.x,e.y-70)}}else if(e.on){e.q=Math.max(0,e.q-dt/e.dur);if(!e.q)e.on=0}
   e.spin=spin?1:0;e.a+=dt*(spin?5+9*e.q:e.on?2+6*e.q:0)}
- for(const l of S.plate){const on=(q.s==='rest'&&Math.abs(q.x-l.x-T/2)<T/2+TW-4&&q.y>10*T)||(p.on&&Math.abs(p.x-l.x-T/2)<T/2+10&&p.y>10*T);if(on&&!l.on)tone(300,200,.08,'square',.12);l.on=on?1:0}
+ for(const l of S.plate){const on=(q.s==='rest'&&Math.abs(q.x-l.x-T/2)<T/2+TW-4&&q.y>10*T)||(l.y<11*T||l.w>1?[S.p,S.twin]:[p]).some(p=>p&&p.on&&p.x>l.x-10&&p.x<l.x+l.w*T+10&&Math.abs(p.y+p.h/2-l.y)<12);if(on&&!l.on)tone(300,200,.08,'square',.12);l.on=on?1:0}
  /* a lamp stays lit for good once the pair has spun beside it */
  for(const l of S.lamp)if(!l.lit&&p.hover&&Math.hypot(p.x-l.x,p.y-l.y)<72){l.lit=1;sfx.fish();burst(l.x,l.y,18,'#ffe88e',260);const left=S.lamp.filter(m=>m.id===l.id&&!m.lit).length;say(left?left+' to go':'All lit!',l.x,l.y-40)}
  /* a cable car runs on whoever is spinning in it, and rolls home empty */
  S.car.forEach((c,i)=>{const len=carLen(c),on=p.car===i;if(on){c.d=Math.min(len,c.d+c.v*dt);if(c.d>=len){p.car=null;c.cool=1;c.wait=1}}else if(c.wait>0)c.wait-=dt;else c.d=Math.max(0,c.d-c.v*1.400*dt);
   const q=carAt(c,c.d);c.cx=q[0];c.cy=q[1];const gap=Math.hypot(p.x-c.cx,p.y-c.cy);if(on){p.x=c.cx;p.y=c.cy;p.vx=0}else if(gap>80)c.cool=0;else if(p.hover&&!c.cool&&p.car==null&&gap<46&&c.d<len-60){p.car=i;sfx.snap()}});
- for(const o of S.spring)o.q=Math.max(0,o.q-dt*2.500);
+ gooStep(dt);for(const o of S.spring)o.q=Math.max(0,o.q-dt*2.500);
  /* a coil strikes the toast if it can reach it, and otherwise the cat, after a moment's warning */
  for(const c of S.coil){const near=x=>Math.abs(x-c.x)<c.r;c.on=q.s!=='on'&&near(q.x)?2:near(p.x)?1:0;c.q=c.on===1?c.q+dt/.4:0;if(c.q>=1){c.q=0;if(S.mode==='run')die('zap')}}
  for(const w of S.wheel){w.da=w.v*dt;w.a+=w.da}
@@ -347,30 +406,50 @@ function step(dt){
  S.time+=dt;machinesStep(dt);if((S.comboT-=dt)<0)S.combo=0;
  const J=keys.j&&!S.pj||press.j,F=keys.f&&!S.pf||press.f;press.j=press.f=0;S.pj=keys.j;S.pf=keys.f;
  if(F)toastButton(p);toastStep(dt);
+ if(S.dead)return;if(!S.twin)for(const b of S.box)if(b.used&&Math.abs(b.x-p.x)>60)b.used=0;
+ both(()=>move(dt,J));
+ if(S.twin)for(const e of S.eye)if(!e.seen)for(const c of[S.p,S.twin])if(c&&S.twin&&!e.seen&&c.x>e.x-20&&c.x<e.x+60){e.seen=1;look(c);say('I see you!',e.x,150)}}
+/* one cat's walking, jumping, climbing and hovering */
+function move(dt,J){const p=S.p;
  let dir=keys.r-keys.l;if(p.lock>0){p.lock-=dt;dir=p.lockDir}
- const both=S.toast.s==='on',hw=PW/2,hh=p.h/2;
+ const both=S.toast.s==='on',hw=PW/2;let hh=p.h/2;
  /* the paradox: with the toast on, the moment they would start to fall they can't */
  if(both&&!p.on&&!p.hover&&p.vy>=0&&!(stepDown(p)&&!p.jumped)){p.hover=1;p.hy=p.y;p.vy=0;p.a=0;p.jumped=0;sfx.over()}
  if(p.hover){
   if(p.car!=null)return collect();
+  if((p.sick+=dt/QUEASY)>=1)throwUp(p);
+  if(p.rise>0){const d=Math.min(p.rise,300*dt);p.rise=boxHits(p.x-hw,p.y-hh-d,p.x+hw,p.y+hh-d)?0:p.rise-d;if(p.rise)p.y-=d}
   through(p);
   const mag=S.magnet.find(m=>p.x>m.x&&p.x<m.x+m.w*T);if(mag){const y=toward(p.y,mag.to,150*dt);if(!boxHits(p.x-hw,y-hh,p.x+hw,y+hh))p.y=y}
   const wind=S.fan.find(f=>p.x>f.from&&p.x<f.x+30);
   p.vx=toward(p.vx,dir*DRIFT-(wind?330:0),(wind?1500:dir?620:210)*dt);if(dir)p.face=dir;
   const x0=p.x;p.x+=p.vx*dt;if(boxHits(p.x-hw,p.y-hh,p.x+hw,p.y+hh)){p.x=x0;p.vx*=-.25}
-  for(const d of S.door)if(d.open<.75&&x0+hw<=d.x+9&&p.x+hw>d.x+8){p.x=d.x+8-hw;p.vx*=-.25}
+  for(const d of S.door)if(d.open<.75&&p.y>d.top&&p.y<d.bot&&x0+hw<=d.x+9&&p.x+hw>d.x+8){p.x=d.x+8-hw;p.vx*=-.25}
   if(J)say('Neither can land!');
   if(!quiet&&Math.random()<dt*9)S.parts.push({x:p.x+rnd(-20,20),y:p.y+rnd(-20,20),vx:rnd(-90,90),vy:rnd(-60,60),r:rnd(2,4),c:'#ffe88e',l:.45});
   return collect()}
+ p.sick=Math.max(0,p.sick-dt/1.200);if(p.on){p.kicked=p.rise=0}
+ /* carpet overhead: a cat alone walks along it upside down, and lets go with a jump */
+ const rug=()=>[-hw+4,0,hw-4].some(o=>at(Math.floor((p.x+o)/T),Math.floor((p.y-hh-3)/T))==='C');
+ if(p.cling){if(both||!rug()||J){p.cling=0;p.vy=J?60:0;p.buf=p.coyote=0;p.hang=.25}
+  else{p.vy=0;p.vx=toward(p.vx,dir*CLING,900*dt);if(dir)p.face=dir;const x0=p.x;p.x+=p.vx*dt;if(boxHits(p.x-hw,p.y-hh,p.x+hw,p.y+hh)){p.x=x0;p.vx=0}
+   for(const d of S.door)if(d.open<.55&&p.y>d.top&&p.y<d.bot&&x0+hw<=d.x+9&&p.x+hw>d.x+8){p.x=d.x+8-hw;p.vx=0}
+   p.on=0;p.ph+=dt*Math.abs(p.vx)*.075;return collect()}}
+ p.hang=Math.max(0,(p.hang||0)-dt);
  /* scratching posts, for a cat without toast */
  const side=d=>at(Math.floor((p.x+d*(hw+3))/T),Math.floor(p.y/T));
- if(p.wall){if(both)p.wall=0;else if(side(p.wall)!=='P'){if(p.vy<0){p.vy=-390;p.lock=.2;p.lockDir=p.wall}p.wall=0}else if(dir===-p.wall)p.wall=0}
+ if(p.wall){if(both)p.wall=0;else if(side(p.wall)!=='P'){if(p.vy<0){p.vy=-390;p.lock=.2;p.lockDir=p.wall}p.wall=0}else if(dir===-p.wall){p.wall=0;if(rug()){p.cling=1;p.y=(Math.floor((p.y-hh-3)/T)+1)*T+hh;p.vy=0;return collect()}}}
  else if(dir&&p.lock<=0&&side(dir)==='P'&&p.vy>-260){if(!both){p.wall=dir;p.on=0;p.vx=0}else if(!p.told){p.told=1;say('Toast is in the way')}}
  if(p.wall){p.face=p.wall;p.vy=dir===p.wall?-CLIMB:0}
  else{const ice=p.on&&at(Math.floor(p.x/T),Math.floor((p.y+hh+4)/T))==='i',fast=dir&&!p.on&&p.vx*dir>RUN; // a run up on ice carries on through the jump
-  if(dir){if(!fast)p.vx=toward(p.vx,dir*(ice?SLIDE:RUN),(ice?420:p.on?1900:1150)*dt);p.face=dir}else p.vx=toward(p.vx,0,(ice?45:p.on?2100:500)*dt)}
+  const q=S.toast; // toast on the floor is easy to step onto, and then it slides
+  if(dir&&!both&&p.on&&!p.raft&&q.s==='rest'&&q.on==='#'&&!q.stuck&&q.butter>0&&!S.plate.some(l=>l.on&&Math.abs(q.x-l.x-T/2)<T)){const up=p.y+hh-(q.y-TH);if(up>0&&up<16&&(q.x-p.x)*dir>0&&Math.abs(q.x-p.x)<30&&!boxHits(p.x-hw,p.y-hh-up,p.x+hw,p.y+hh-up)){p.y-=up;p.vy=0;p.raft=1}}
+  const ride=!both&&p.raft&&p.on&&q.s==='rest'&&(q.on==='#'||q.on==='^')&&q.butter>0&&!S.plate.some(l=>l.on&&Math.abs(q.x-l.x-T/2)<T);
+  if(dir&&dir!==q.stuck)q.stuck=0;
+  if(ride&&(dir||q.surf)&&!q.stuck){if(dir){if(!q.surf){q.surf=.01;sfx.surf()}q.vx=toward(q.vx,dir*SURF,1100*dt);p.face=dir}p.vx=0;const X=toward(p.x,q.x,60*dt);if(!boxHits(X-hw,p.y-hh,X+hw,p.y+hh))p.x=X;}
+  else if(dir){if(!fast)p.vx=toward(p.vx,dir*(ice?SLIDE:RUN),(ice?420:p.on?1900:1150)*dt);p.face=dir}else p.vx=toward(p.vx,0,(ice?45:p.on?2100:500)*dt)}
  /* jumping: a short press is a small hop, so it also sets how high the pair will hover */
- p.coyote=p.on?.09:p.coyote-dt;p.buf=J?.13:p.buf-dt;
+ p.coyote=p.on?.09:p.coyote-dt;p.buf=J?.13:p.buf-dt;if(p.buf>0&&p.raft&&S.toast.surf)p.vx=S.toast.vx;
  if(p.buf>0){if(p.wall){p.vx=-p.wall*230;p.vy=-590;p.lock=.17;p.lockDir=-p.wall;p.face=-p.wall;p.wall=0;p.buf=0;sfx.jump()}
   else if(p.coyote>0){p.vy=-JUMP;p.on=0;p.coyote=0;p.buf=0;p.jumping=p.jumped=1;sfx.jump()}}
  if(p.jumping&&!keys.j&&p.vy<0){p.vy*=.3;p.jumping=0}if(p.vy>=0)p.jumping=0;
@@ -380,21 +459,22 @@ function step(dt){
  if(p.tray){const w=S.wheel[p.tray[0]],a=trayAt(w,p.tray[1],w.a-w.da),b=trayAt(w,p.tray[1]);p.x+=b[0]-a[0];p.y+=b[1]-a[1]}
  p.x+=p.vx*dt;if(boxHits(p.x-hw,p.y-hh,p.x+hw,p.y+hh)){const d=Math.sign(p.x-x0)||1;p.x=d>0?Math.floor((p.x+hw)/T)*T-hw:(Math.floor((p.x-hw)/T)+1)*T+hw;p.vx=0}
  /* a shut door stops you going right; its cat flap always lets you back left */
- for(const d of S.door)if(d.open<.55&&x0+hw<=d.x+9&&p.x+hw>d.x+8){p.x=d.x+8-hw;p.vx=0}
+ for(const d of S.door)if(d.open<.55&&p.y>d.top&&p.y<d.bot&&x0+hw<=d.x+9&&p.x+hw>d.x+8){p.x=d.x+8-hw;p.vx=0}
  const y0=p.y,was=p.on,v0=p.vy;p.y+=p.vy*dt;p.on=0;p.lift=null;p.raft=0;p.tray=null;
- if(boxHits(p.x-hw,p.y-hh,p.x+hw,p.y+hh)){if(p.vy>0){p.y=Math.floor((p.y+hh)/T)*T-hh;p.on=1}else p.y=(Math.floor((p.y-hh)/T)+1)*T+hh;p.vy=0}
+ if(boxHits(p.x-hw,p.y-hh,p.x+hw,p.y+hh)){if(p.vy>0){p.y=Math.floor((p.y+hh)/T)*T-hh;p.on=1}else{p.y=(Math.floor((p.y-hh)/T)+1)*T+hh;if(!both&&!p.wall&&!p.hang&&rug()){p.cling=1;p.jumping=0;p.ph=0;sfx.snap();burst(p.x,p.y-hh,5,'#d9a0c0',90)}}p.vy=0}
  if(p.vy>=0){const land=(x,w,y,slack)=>{if(p.x+hw-6>x&&p.x-hw+6<x+w&&y0+hh<=y+slack&&p.y+hh>=y){p.y=y-hh;p.vy=0;p.on=1;return true}};
   S.lift.forEach((r,i)=>{if(land(r.cx??r.x,r.w*T,r.cy,4))p.lift=i});S.wheel.forEach((w,j)=>{if(Math.abs(p.x-w.x)<w.r+80)for(let i=0;i<w.n;i++){const[X,Y]=trayAt(w,i);if(land(X-TRAY/2,TRAY,Y,4))p.tray=[j,i]}});const q=S.toast;if(q.s==='rest'&&land(q.x-TW,TW*2,q.y-TH,2))p.raft=1}
  if(p.on){p.wall=0;p.jumped=0;if(!was){p.land=.16;if(v0>250){sfx.land();burst(p.x,p.y+hh,4,'#fff6d6',90)}}}
  if(p.on&&p.y>10*T){const o=S.spring.find(o=>Math.abs(o.x-p.x)<34);if(o){o.q=1;p.vy=-SPRING;p.on=p.coyote=p.jumping=0;p.jumped=1;sfx.boing()}}
  through(p);
+ if(p.on&&!S.twin){const b=S.box.find(b=>!b.used&&Math.abs(b.x-p.x)<16&&Math.abs(p.y+p.h/2-b.y)<8);if(b)enterBox(b)}
  p.land=Math.max(0,p.land-dt);p.ph+=dt*(p.wall?(p.vy?9:0):Math.abs(p.vx)*.062);
  collect()}
 
 function collect(){const p=S.p,hw=PW/2,hh=p.h/2,l=p.x-hw,r=p.x+hw,t=p.y-hh,b=p.y+hh;
  for(let x=Math.floor((l-8)/T);x<=Math.floor((r+8)/T);x++)for(let y=Math.floor((t-8)/T);y<=Math.floor((b+8)/T);y++){const c=at(x,y),X=x*T,Y=y*T;
   if((c==='o'||c==='f')&&!S.got.has(key(x,y))){S.got.add(key(x,y));if(c==='o'){S.combo++;S.comboT=1.2;sfx.pat();burst(X+20,Y+20,5,'#ffe88e',120)}else{sfx.fish();say('Sardine!');burst(X+20,Y+20,14,'#cfe3f2',220)}}
-  if(c==='^'&&!p.raft&&r>X+7&&l<X+33&&b>Y+18)return die('fork');
+  if(c==='^'&&!p.raft&&r>X+7&&l<X+33&&b>Y+18&&!(y===10&&gooed(X+20)))return die('fork');
   if(c==='w'&&!p.raft&&b>Y+14)return die('w')}
  for(const c of S.cuke){if(c.dead)continue;const cy=11*T-12;if(Math.abs(c.cx-p.x)<hw+16&&b>cy-11){
    if(p.hover||p.vy>40){c.dead=.01;if(!p.hover)p.vy=-480;sfx.bonk();say('Bonk!');burst(c.cx,cy,12,'#6fae4c',220)}else return die('cuke')}}
@@ -402,8 +482,8 @@ function collect(){const p=S.p,hw=PW/2,hh=p.h/2,l=p.x-hw,r=p.x+hw,t=p.y-hh,b=p.y
  const hit=(x,y,R)=>Math.hypot(Math.max(l-x,0,x-r),Math.max(t-y,0,y-b))<R-3;
  for(const q of S.pend)if(Math.abs(q.x-p.x)<400&&hit(...pendAt(q),24))return die('ball');
  for(const c of S.cradle)if(Math.abs(c.x-p.x)<400)for(let i=0;i<5;i++)if(hit(...cradleAt(c,i),16))return die('ball');
- for(let i=S.cp+1;i<cps.length;i++)if(Math.abs(p.x-cps[i])<40){S.cp=i;sfx.cp();say('Cushion! Saved here');burst(cps[i],11*T-10,12,'#ff8f9f',200);store()}
- if(p.x>goal&&(p.on||p.hover)){S.win=.001;sfx.fish();burst(goal,11*T-30,30,'#ffd44d',320);if(S.toast.s==='on')split(p);S.toast.vx=0;p.wy=p.y}}
+ for(let i=S.cp+1;i<cps.length;i++)if(Math.abs(p.x-cps[i])<40){if(S.twin)look(p);S.cp=i;sfx.cp();say('Cushion! Saved here');burst(cps[i],11*T-10,12,'#ff8f9f',200);store()}
+ if(p.x>goal&&(p.on||p.hover)){if(S.twin)look(p);S.win=.001;sfx.fish();burst(goal,11*T-30,30,'#ffd44d',320);if(S.toast.s==='on')split(p);S.toast.vx=0;p.wy=p.y}}
 
 /* ---------- drawing ---------- */
 const E=(x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()};
@@ -423,7 +503,8 @@ function toastArt(mood,squash){R(-27,-17,48,17,6,'#a85a24');R(-25,-15,44,12,5,'#
 /* the cat: origin at the middle of the body, feet at +32, back at 1.
    duck, from 0 to 1, crouches it: the legs fold, the belly drops to the floor, the head comes down and the ears go flat */
 const DROP=9; // how far the back comes down in a full crouch
-function catArt(o){const a='#f39a3d',b='#cf6a1c',w='#fff0d8',ph=o.ph||0,mv=o.move||0,d=o.duck||0,by=11+DROP*d,ry=13-2*d;
+const fur=o=>o.ghost?['#b9c9f2','#7d8fd0','#f4f6ff']:['#f39a3d','#cf6a1c','#fff0d8'];
+function catArt(o){const[a,b,w]=fur(o),ph=o.ph||0,mv=o.move||0,d=o.duck||0,by=11+DROP*d,ry=13-2*d;
  const leg=(x,i,c,fw,bend)=>{const s=o.spin?Math.sin(S.t*24+i*1.700)*7:Math.sin(ph+i)*(7-2*d)*mv,l=Math.max(0,Math.cos(ph+i))*(5-2.500*d)*mv,hip=15+DROP*.45*d,X=x+s+3*d*Math.sign(x);
   Q(c,fw,k=>{k.moveTo(x,hip);if(d)k.quadraticCurveTo(x+bend*13*d,lerp(21,24,d)-l*.5,X,27-l);else k.lineTo(X,27-l)});E(X+2,28.500-l,5.500+d,3.500,w)};
  const tw=Math.sin(S.t*(o.spin?16:3))*3;Q(b,7,c=>{c.moveTo(-22,8+DROP*d);c.bezierCurveTo(-38,8+tw+12*d,-40-6*d,-4+26*d,-32+tw-18*d,-16+34*d)});
@@ -431,26 +512,46 @@ function catArt(o){const a='#f39a3d',b='#cf6a1c',w='#fff0d8',ph=o.ph||0,mv=o.mov
  E(-2,by,25+3*d,ry,a);g.save();g.beginPath();g.ellipse(-2,by,25+3*d,ry,0,0,TAU);g.clip();E(0,by+13-d,22,8,w);for(const x of[-17,-8,1])L(b,3.500,x,by-14,x-2,by-3);g.restore();
  leg(-9,0,a,8.500,1);leg(17,3.1,a,8.500,-1);
  if(d){const u=Math.sin(ph)*1.500*mv*d;g.globalAlpha=Math.min(1,d*2);E(-13,21,10,8,a);Q(b,1.800,c=>c.arc(-13,21,8.500,-2.700,-1.100));E(12,14.500+u,8,6,a);g.globalAlpha=1} // haunch and shoulder blade stand out in a crouch
+ headArt(o)}
+/* the head on its own, with its middle at 26,1 */
+function headArt(o){const[a,b,w]=fur(o),d=o.duck||0,sick=clamp(((o.sick||0)-.45)/.45,0,1);
  g.save();g.translate(5*d,13*d);const f=(p,q)=>lerp(p,q,d); // flat ears point back and out
  P(a,14,-4,f(15,8),f(-19,-8),25,-11);P(a,28,-12,f(38,43),f(-18,-9),38,-3);P('#f2a0a0',17,-8,f(17.500,11.500),f(-15,-8),22,-11);P('#f2a0a0',31,-11,f(36,40),f(-14.500,-8.500),36,-7);
- E(26,1,14.500,12.500,a);E(30,6,8,5.500,w);
+ E(26,1,14.500,12.500,a);if(sick){g.globalAlpha=sick*.75;E(26,1,14.500,12.500,'#8fbf4a');g.globalAlpha=1}E(30,6,8+3*sick,5.500+1.500*sick,w);
  if(o.nap)for(const x of[22,32])Q(INK,1.800,c=>c.arc(x,-2,3.500,.3,Math.PI-.3));
+ else if(sick>.3)for(const x of[22,32]){E(x,-1,5,5.400,'#fff');Q(INK,1.300,c=>{for(let i=0;i<=16;i++){const q=i/16,A=q*11+S.t*9;c.lineTo(x+Math.cos(A)*4.200*q,-1+Math.sin(A)*4.200*q)}})}
  else if(o.hurt)for(const x of[22,32]){L(INK,1.800,x-3,-4,x+3,2);L(INK,1.800,x+3,-4,x-3,2)}
  else{const blink=(S.t%3.7)<.12&&!o.spin;for(const x of[22,32]){if(blink){L(INK,1.800,x-3,-1,x+3,-1);continue}const k=o.spin?1.250:1;E(x,-1,4*k,4.600*k,'#fff');E(x+1,-1-1.500*d,o.spin?1.500:1.900,o.spin?1.700:3.600-d,INK)}}
  P('#e8707a',28,3,33,3,30.500,6);
- if(o.spin)E(30.500,9.500,2.500,3,INK);else Q(INK,1.500,c=>{c.moveTo(30.500,6);c.quadraticCurveTo(28,10,25.500,8);c.moveTo(30.500,6);c.quadraticCurveTo(33,10,35.500,8)});g.restore()}
+ if(sick>.3)Q(INK,1.700,c=>{c.moveTo(24,9);for(let i=1;i<6;i++)c.lineTo(24+i*2.300,9+(i&1?-1.800:1.200))});else if(o.spin)E(30.500,9.500,2.500,3,INK);else Q(INK,1.500,c=>{c.moveTo(30.500,6);c.quadraticCurveTo(28,10,25.500,8);c.moveTo(30.500,6);c.quadraticCurveTo(33,10,35.500,8)});g.restore()}
+/* climbing is a move of its own: flat against the surface, claws out, the front paws reach and grip, the back bunches up and the hind legs follow.
+   The surface is at +32 below, forward is +x. up is what turns the head the right way up again */
+function climbArt(o,up,sag){const[a,b,w]=fur(o),mv=o.move,c=Math.sin(o.ph),reach=mv?(c+1)/2:.45,hump=(1-reach)*13*(mv?1:.6),F=15+reach*13,H=-17-(1-reach)*-9,fy=19,
+  paw=(x0,y0,x,lift,col,fw)=>{Q(col,fw,k=>{k.moveTo(x0,y0);k.quadraticCurveTo((x0+x)/2+(x>0?-3:4),y0+10,x,29-lift)});E(x+1,29.500-lift,6,3.800,w);if(lift<2)for(const q of[-3,1,5])L('#fff',1.500,x+q,31-lift,x+q+2.500,35.500-lift)};
+  const l1=mv?Math.max(0,Math.cos(o.ph))*9:0,l2=mv?Math.max(0,-Math.cos(o.ph))*7:0,sw=Math.sin(S.t*2.600)*5;
+  Q(b,7,k=>{k.moveTo(H-4,fy-3);k.quadraticCurveTo(H-16+sag[0]*6,fy-8+sag[1]*6,H-13+sag[0]*24+sag[1]*sw,fy-6+sag[1]*24+sag[0]*sw)});
+  paw(F-4,fy,F+9,l1*.7,b,7);paw(H+3,fy,H+2,l2*.7,b,7.500);
+  const back=k=>{k.moveTo(H,fy-1);k.bezierCurveTo(H+9,fy-3-hump*1.300,F-12,fy-3-hump*1.300,F,fy-2)};Q(a,20,back);
+  for(const q of[.22,.42,.62]){const x=lerp(H,F,q),y=fy-2-hump*4*q*(1-q)*.98;L(b,3.500,x,y-9.500,x-1.500,y-1)}
+  E(H,fy+1,12,10.500,a);Q(b,1.800,k=>k.arc(H,fy+1,9.500,-2.600,-1));
+  paw(F-1,fy+1,F+15,l1,a,7.500);paw(H+4,fy+3,H+9,l2,a,8.500);
+  g.save();g.translate(F+9,fy-8);up();g.translate(-26,-1);headArt(o);g.restore()}
+/* on a scratching post: head thrown back to look where it is going, tail hanging straight down */
+const wallArt=o=>climbArt(o,()=>{g.rotate(Math.PI/2-.55)},[-1,0]);
+/* on a ceiling: the head stays the right way up, watching, and the tail dangles */
+const ceilingArt=o=>climbArt(o,()=>g.scale(1,-1),[0,-1]);
 const strapped=(o,mood)=>{const d=(o.duck||0)*(DROP+1);catArt(o);L('#e2412e',4,-5,-10+d,-5,23+d*.6);g.save();g.translate(0,d);toastArt(mood);g.restore()};
 /* something low overhead, here or a step ahead: only the space above a cat's bent back is blocked */
 const lowRoof=p=>{const f=p.y+p.h/2;return[-PW/2-9,0,PW/2+9].some(o=>{const x=Math.floor((p.x+o)/T);return solid(x,Math.floor((f-46)/T))&&!solid(x,Math.floor((f-10)/T))})};
 
 /* the pair in mid-air: a steady spin with a slow, gentle bob */
-function spinning(x,y,k,face){const bob=Math.sin(S.t*2.6)*3;
+function spinning(x,y,k,face,sick=0){const bob=Math.sin(S.t*2.6)*3;
  if(!calm.matches)for(let i=0;i<2;i++){g.globalAlpha=.35-.12*i;Q('#fff6d6',3,c=>c.arc(x,y,44*k+i*7,p2a()+i*2.200+(face<0?1:0),p2a()+i*2.200+1.300))}g.globalAlpha=1;
- g.save();g.translate(x,y+bob);g.rotate(p2a()*face);g.scale(face*k,k);g.translate(0,-5);strapped({spin:1},'awake');g.restore()}
+ g.save();g.translate(x,y+bob);g.rotate(p2a()*face);g.scale(face*k,k);g.translate(0,-5);strapped({spin:1,sick},'awake');g.restore()}
 const p2a=()=>S.p.a;
 function floorUnder(x,y){for(let r=Math.floor(y/T);r<ROWS;r++){const c=at(Math.floor(x/T),r);if(SOLID[c]||c==='w')return r*T}return ROWS*T}
 
-function looseToast(){const q=S.toast;if(q.s==='on')return;g.save();g.translate(q.x,q.y+(q.on==='w'&&q.s==='rest'?Math.sin(S.t*2.4)*1.500:0));
+function looseToast(){const q=S.toast;if(q.s==='on'||q.s==='box')return;g.save();g.translate(q.x,q.y+(q.on==='w'&&q.s==='rest'?Math.sin(S.t*2.4)*1.500:0));
  if(q.s==='back'){g.globalAlpha=.4;Q('#ffe88e',5,c=>{c.moveTo(0,0);c.lineTo(clamp(q.x-S.p.x,-60,60),clamp(q.y-S.p.y,-40,40))});g.globalAlpha=1}
  g.rotate(q.a);g.scale(.86,.86);g.translate(3,9);toastArt(q.s==='rest'?'smug':'awake',q.s==='rest');g.restore()}
 /* a wet cat sinks: under the surface, seen through the water, leaving bubbles */
@@ -461,17 +562,24 @@ function sinking(){const p=S.p,t=S.dead,top=11*T+7,deep=12*T+4;let a=Math.floor(
  B(l,top+5,r-l,deep-top-5,'rgba(47,134,181,.4)');B(l,top+Math.sin(t*9)*1.500,r-l,5,'#bfe8f7');
  for(let i=0;i<7;i++){const q=(t-.25-i*.12)/.6;if(q>0&&q<1){const Y=lerp(deep-6,top+8,q);g.globalAlpha=.9;Q('#e6f7fd',1.800,c=>c.arc(x+Math.sin(i*5+q*6)*14,Y,2.500+i%3,0,TAU))}}g.globalAlpha=1;
  for(let i=0;i<2;i++){const q=(t-i*.22)/.7;if(q>0&&q<1){g.globalAlpha=1-q;Q('#fff',2.500,c=>c.ellipse(x,top+2,20+46*q,3+3*q,0,Math.PI,TAU))}}g.globalAlpha=1;g.restore()}
-function player(){const p=S.p;looseToast();if(S.dead&&S.why==='w')return sinking();if(S.dead>.45)return;const k=.86,both=S.toast.s==='on';
- if(p.hover&&!S.dead){const f=floorUnder(p.x,p.y),q=(S.t*1.600)%1;for(let i=0;i<3;i++){const u=(q+i)/3,Y=lerp(p.y+34,f-2,u);if(f-p.y>50){g.globalAlpha=(1-u)*.5;Q('#fff6d6',2.500,c=>c.ellipse(p.x,Y,16+16*u,4+3*u,0,0,TAU))}}g.globalAlpha=1;return spinning(p.x,p.y,k,p.face)}
+/* two cats at once: each keeps flickering between the real one and the other one */
+function player(){for(const o of S.goo)gooArt(o);looseToast();const p=S.p,q=S.twin;if(q){S.p=q;oneCat(1);S.p=p;L('rgba(201,155,255,.35)',2,p.x,p.y,q.x,q.y)}oneCat(0)}
+function gooArt(o){if(!o.on){for(let i=0;i<5;i++)E(o.x+Math.sin(o.t*20+i*2)*5,o.y-i*9,9-i,10-i,i&1?'#c6dd6a':'#9cbf3a');return}
+ const q=Math.min(1,o.t/.18),X=58*q,y=o.y;E(o.x,y-1,X,7,'#86a82e');E(o.x-4,y-3,X*.88,5.500,'#a9c94a');if(o.y>10*T)for(let i=-2;i<3;i++)if(at(Math.floor((o.x+i*24)/T),10)==='^'){E(o.x+i*24,y-12,15*q,20*q,'#a9c94a');E(o.x+i*24-3,y-22*q,5,4,'#d3e58a')}
+ P('#fff0d8',o.x+12,y-6,o.x+26,y-10,o.x+26,y-2);L('#fff0d8',2,o.x+2,y-6,o.x+14,y-6);for(const i of[-34,-16,34])E(o.x+i*q,y-4,3,2,'#e2912e')}
+function oneCat(n){const p=S.p;if(S.dead&&S.why==='w')return sinking();if(S.dead>.45)return;const k=.86,both=S.toast.s==='on';
+ if(p.hover&&!S.dead){const f=floorUnder(p.x,p.y),q=(S.t*1.600)%1;for(let i=0;i<3;i++){const u=(q+i)/3,Y=lerp(p.y+34,f-2,u);if(f-p.y>50){g.globalAlpha=(1-u)*.5;Q('#fff6d6',2.500,c=>c.ellipse(p.x,Y,16+16*u,4+3*u,0,0,TAU))}}g.globalAlpha=1;return spinning(p.x+(p.sick>.8?Math.sin(S.t*70)*2:0),p.y,k,p.face,p.sick)}
  g.save();let x=p.x,y=p.y,rot=0,kx=1,ky=1;
  if(S.win){const q=Math.min(1,S.win/.5);x=lerp(p.x,goal+50,q);y=lerp(p.wy,11*T-10-SOLO/2,q)-Math.sin(q*Math.PI)*50}
- p.duck=toward(p.duck||0,!both&&!p.wall&&!S.win&&!S.dead&&(p.on||p.duck>0)&&lowRoof(p)?.8:0,dtDraw*7);const duck=Math.max(p.duck,p.land>0?Math.sin(p.land/.16*Math.PI)*.6:0); // it also bends its knees on landing
- if(!p.on&&!p.wall){const q=clamp(Math.abs(p.vy)/4500,0,.12);ky*=1+q;kx*=1-q}
+ p.duck=toward(p.duck||0,!both&&!p.wall&&!p.cling&&!S.win&&!S.dead&&(p.on||p.duck>0)&&lowRoof(p)?.8:0,dtDraw*7);const duck=Math.max(p.duck,p.land>0?Math.sin(p.land/.16*Math.PI)*.6:0); // it also bends its knees on landing
+ if(!p.on&&!p.wall&&!p.cling){const q=clamp(Math.abs(p.vy)/4500,0,.12);ky*=1+q;kx*=1-q}
  if(S.dead){rot=S.dead*7;y-=Math.sin(Math.min(1,S.dead/.45)*Math.PI)*46}
  g.translate(x,y);
- if(p.wall){g.translate(p.wall*(PW/2-22),4);g.scale(p.wall,1);g.rotate(-Math.PI/2);g.scale(k,k);g.translate(0,-12)}
+ if(p.cling&&!S.dead){g.translate(0,-p.h/2);g.scale(p.face*k,-k);g.translate(0,-32)}
+ else if(p.wall){g.translate(p.wall*(PW/2-22),4);g.scale(p.wall,1);g.rotate(-Math.PI/2);g.scale(k,k);g.translate(0,-12)}
  else{g.rotate(rot);g.translate(0,rot?0:p.h/2);g.scale(p.face*k*kx,k*ky);g.translate(0,rot?-5:-32)}
- const o={duck:p.wall||S.dead?0:duck,ph:p.ph,move:p.wall?(p.vy?1:0):p.on?clamp(Math.abs(p.vx)/120,0,1):.6,hurt:S.dead,nap:S.win>.5};both?strapped(o,'calm'):catArt(o);g.restore();
+ const surf=S.toast.surf&&p.raft&&!both,ghost=S.twin&&(Math.floor(S.t*2.300)+n)&1;if(S.twin){g.globalAlpha=.4;E(0,10,40,30,n?'#c79bff':'#ffe88e');g.globalAlpha=1}
+ const o={sick:p.sick,ghost,duck:surf?Math.max(.35,duck):p.wall||S.dead?0:duck,ph:p.ph,move:p.cling?(Math.abs(p.vx)>8?1:0):p.wall?(p.vy?1:0):surf?0:p.on?clamp(Math.abs(p.vx)/120,0,1):.6,hurt:S.dead,nap:S.win>.5};both?strapped(o,'calm'):p.cling&&!S.dead?ceilingArt(o):p.wall&&!S.dead?wallArt(o):catArt(o);g.restore();if(n)return;
  if(S.win>.6)for(let i=0;i<3;i++){const q=(S.win*.6+i/3)%1;g.globalAlpha=Math.sin(q*Math.PI);word('z',goal+90+q*26,11*T-60-q*50,16+q*12);g.globalAlpha=1}}
 
 function word(t,x,y,size,fill='#fff6d6'){g.font=`400 ${size}px Chango,"Arial Black",sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=size*.26;g.strokeStyle=INK;g.strokeText(t,x,y);g.fillStyle=fill;g.fillText(t,x,y)}
@@ -483,7 +591,7 @@ function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c
  OY=tall?Math.max(14/k,Math.min(64/k,(H-200)/k-ROWS*T+30)):6;cam=null}
 
 /* the walls change with each part of the level; p picks what stands against them: kitchen, pantry or engine room */
-const ROOM=[{x:ROOMX[0],p:0,a:[42,143,146],b:[110,196,186]},{x:ROOMX[1],p:1,a:[196,84,52],b:[246,178,104]},{x:ROOMX[2],p:0,a:[24,78,104],b:[92,160,170]},{x:ROOMX[3],p:1,a:[92,58,120],b:[214,130,140]},{x:ROOMX[4],p:2,a:[52,34,84],b:[150,72,112]},{x:ROOMX[5],p:2,a:[70,30,60],b:[226,110,70]},{x:ROOMX[6],p:0,a:[30,40,72],b:[70,96,130]},{x:ROOMX[7],p:3,a:[38,50,110],b:[232,140,120]},{x:ROOMX[8],p:4,a:[24,70,130],b:[60,130,180]},{x:ROOMX[9],p:4,a:[18,92,100],b:[96,176,150]},{x:ROOMX[10],p:1,a:[120,50,62],b:[226,150,100]},{x:ROOMX[11],p:3,a:[24,26,66],b:[110,70,130]},{x:ROOMX[12],p:6,a:[120,54,70],b:[236,160,96]},{x:ROOMX[13],p:5,a:[70,130,180],b:[200,232,244]},{x:ROOMX[14],p:5,a:[36,120,130],b:[170,214,150]},{x:ROOMX[15],p:4,a:[70,44,120],b:[160,100,170]},{x:ROOMX[16],p:5,a:[40,44,72],b:[112,110,146]},{x:ROOMX[17],p:6,a:[60,30,90],b:[232,140,96]}];
+const ROOM=[{p:0,a:[42,143,146],b:[110,196,186]},{p:1,a:[196,84,52],b:[246,178,104]},{p:0,a:[24,78,104],b:[92,160,170]},{p:1,a:[92,58,120],b:[214,130,140]},{p:2,a:[52,34,84],b:[150,72,112]},{p:2,a:[70,30,60],b:[226,110,70]},{p:0,a:[30,40,72],b:[70,96,130]},{p:3,a:[38,50,110],b:[232,140,120]},{p:4,a:[24,70,130],b:[60,130,180]},{p:4,a:[18,92,100],b:[96,176,150]},{p:1,a:[120,50,62],b:[226,150,100]},{p:3,a:[24,26,66],b:[110,70,130]},{p:6,a:[120,54,70],b:[236,160,96]},{p:5,a:[70,130,180],b:[200,232,244]},{p:5,a:[36,120,130],b:[170,214,150]},{p:4,a:[70,44,120],b:[160,100,170]},{p:5,a:[40,44,72],b:[112,110,146]},{p:6,a:[60,30,90],b:[232,140,96]},{p:1,a:[214,140,50],b:[250,214,130]},{p:0,a:[84,120,60],b:[190,206,120]},{p:4,a:[52,34,96],b:[128,92,170]},{p:4,a:[24,40,84],b:[84,110,170]},{p:1,a:[150,60,90],b:[240,170,150]}];ROOM.push(...ORDER.map((o,i)=>({...ROOM[o],x:ROOMX[i]})));ROOM.splice(0,MADE.length); // every level has its own walls
 function backdrop(cx){const m=cx+VW/2;let i=0;while(i<ROOM.length-1&&m>ROOM[i+1].x)i++;const n=ROOM[Math.min(i+1,ROOM.length-1)],q=i<ROOM.length-1?ease(clamp((m-n.x+180)/180,0,1)):0,mix=c=>'rgb('+ROOM[i][c].map((v,j)=>Math.round(lerp(v,n[c][j],q)))+')';
  const f=g.createLinearGradient(0,T,0,11*T);f.addColorStop(0,mix('a'));f.addColorStop(1,mix('b'));B(0,0,VW,ROWS*T,f);
  g.fillStyle='rgba(255,255,255,.07)';const o=(cx*.45)%50;for(let x=-o;x<VW+50;x+=50)g.fillRect(x,T,2,10*T);for(let y=T+50;y<11*T;y+=50)g.fillRect(0,y,VW,2);
@@ -515,6 +623,7 @@ function drawTiles(a,b){
    const up=!solid(x,y-1)&&y>0,dn=!solid(x,y+1)&&y<ROWS-1;
    if(c==='P'){B(X,Y,T+.5,T+.5,'#d9b27a');g.fillStyle='#b98a52';for(let i=0;i<5;i++)g.fillRect(X,Y+3+i*8,T,3);}
    else{const row=y===0||y===ROWS-1;B(X-.3,Y,T+.8,T+.5,row?'#7a3e1a':'#c67a3c');if(!row){B(X+4,Y+(up?14:4),T-8,T-(up?20:8),'#d98f4e');E(X+T/2,Y+T/2+(up?4:0),3.500,3.500,'#7a3e1a')}}
+   if(c==='C'){B(X-.3,Y,T+.8,T,'#c67a3c');B(X-.3,Y+T-16,T+.8,13,'#8d2f55');for(let i=0;i<5;i++)P(i&1?'#b8486f':'#a33a62',X+i*8,Y+T-5,X+i*8+8,Y+T-5,X+i*8+4+Math.sin(x*5+i*3)*2,Y+T+4);B(X-.3,Y+T-16,T+.8,3,'#ffd44d');continue}
    if(c==='i'){B(X-.3,Y,T+.8,22,'#bfe8f7');B(X-.3,Y,T+.8,5,'#fff');P('#fff',X+8,Y+18,X+18,Y+8,X+23,Y+8,X+13,Y+18);continue}
    if(up||y===ROWS-1&&c!=='w'){B(X-.3,Y,T+.8,10,'#ffe3ae');B(X-.3,Y+8,T+.8,4,'#e9b872')}
    if(dn){B(X-.3,Y+T-10,T+.8,10,'#ffe3ae');B(X-.3,Y+T-12,T+.8,4,'#e9b872')}
@@ -545,15 +654,21 @@ function things(){
  for(const c of S.cradle){R(c.x-110,T-2,220,12,5,INK);R(c.x-107,T,214,8,4,'#7a3e1a');for(let i=0;i<5;i++){const[x,y]=cradleAt(c,i);L(INK,2,c.x+(i-2)*32,T+8,x,y);E(x,y,17,17,INK);E(x,y,14.500,14.500,'#c9ced6');E(x-4,y-5,5,4,'#fff')}}
  /* arrows of light on the current */
  for(const r of S.river)for(let i=0;i<r.w;i++){const x=r.x+(i*T+S.t*r.v)%(r.w*T),y=11*T+25;g.globalAlpha=.5*Math.min(1,(x-r.x)/40,(r.x+r.w*T-x)/40);if(!solid(Math.floor(x/T),11))L('#bfe8f7',3,x-9,y-6,x,y,x-9,y+6);g.globalAlpha=1}
+ /* the box, and the eye that ends the argument */
+ for(const c of S.box){const x=c.x,y=c.y,full=c.used&&S.twin;if(full){for(const[X,Y]of[[x,y],c.to]){g.globalAlpha=.25+.1*Math.sin(S.t*6);E(X,Y-18,34,24,'#c79bff');g.globalAlpha=1}}
+  R(x-27,y-39,54,39,4,INK);R(x-25,y-37,50,36,3,'#d9a866');B(x-25,y-29,50,3,'#b9803e');B(x-4,y-37,8,14,'#f0d9a8');word('?',x+13,y-9,15,'#fff6d6');
+  const X=c.to[0],Y=c.to[1];g.globalAlpha=full?.35:.6;Q('#e9d7ff',2.500,k=>{k.setLineDash([7,6]);k.roundRect(X-27,Y-39,54,38,4)});g.setLineDash([]);g.globalAlpha=1}
+ for(const e of S.eye){const x=e.x,y=T+2,o=e.seen?.12:S.twin?1:.55+.45*Math.min(1,Math.abs(Math.sin(S.t*.8))*6);if(!e.seen){g.globalAlpha=.16;P('#ffe88e',x-14,y+40,x+14,y+40,x+60,11*T,x-60,11*T);g.globalAlpha=1}
+  L(INK,6,x,T,x,y+10);E(x,y+36,40,27*Math.max(.25,o)+3,INK);E(x,y+36,37,27*Math.max(.2,o),e.seen?'#c98a5a':'#fff');if(!e.seen){const dx=clamp((S.p.x-x)/14,-15,15);g.save();g.beginPath();g.ellipse(x,y+36,37,27*o,0,0,TAU);g.clip();E(x+dx,y+40,15,15,'#2f9a6a');E(x+dx,y+40,7.500,7.500,INK);E(x+dx-4,y+35,3.500,3.500,'#fff');g.restore()}}
  for(const o of S.spring){const x=o.x,y=11*T,h=16+26*o.q;for(let i=0;i<3;i++)L(INK,7,x-17,y-h*i/3,x+17,y-h*(i+.8)/3);for(let i=0;i<3;i++)L('#c9ced6',3.500,x-17,y-h*i/3,x+17,y-h*(i+.8)/3);R(x-32,y-h-5,64,11,5,INK);R(x-30,y-h-3,60,7,3.500,'#e2412e');R(x-26,y-h-2,52,2.500,1,'#ff9f8f')}
  for(const c of S.gate)for(const[x,y]of[[c.x,c.y],c.to]){const flat=c.flat,a=flat?38:21,b=flat?13:46,col=GATE[c.c];g.globalAlpha=.28;E(x,y,a+9,b+9,col);g.globalAlpha=1;E(x,y,a+4,b+4,INK);E(x,y,a+1,b+1,col);E(x,y,a-5,b-5,'#1d1430');
   for(let i=0;i<3;i++){const q=(S.t*.6+i/3)%1;g.globalAlpha=q*.8;Q(col,2.500,k=>k.ellipse(x,y,(a-5)*(1-q),(b-5)*(1-q),0,0,TAU))}g.globalAlpha=1}
  for(const c of S.coil){const x=c.x,y=T;g.globalAlpha=c.on===1?.2:.1;P('#d9c7ff',x-26,y+60,x+26,y+60,x+c.r,11*T,x-c.r,11*T);g.globalAlpha=1;R(x-30,y-3,60,18,5,INK);R(x-28,y-1,56,14,4,'#7a8390');R(x-13,y+12,26,46,4,INK);for(let i=0;i<5;i++)R(x-11,y+15+i*8,22,5,2.500,'#e08a3a');E(x,y+66,31,16,INK);E(x,y+66,28,13,'#c9ced6');E(x-8,y+62,12,4,'#fff');
   const zap=(X,Y,w,al)=>{const n=8,pts=[];for(let i=0;i<=n;i++){const q=i/n,j=i&&i<n?(hash(Math.floor(S.t*22)*13+i*3.7+x)-.5)*44:0;pts.push(lerp(x,X,q)+j,lerp(y+78,Y,q))}g.globalAlpha=al;L('#a88bff',w+6,...pts);L('#fff',w,...pts);g.globalAlpha=1};
   if(c.on===2){zap(S.toast.x,S.toast.y,3.500,.95);E(S.toast.x,S.toast.y-6,16+4*Math.sin(S.t*40),7,'rgba(255,255,255,.7)')}else if(c.on===1)zap(S.p.x,lerp(y+110,S.p.y,Math.min(1,c.q)),2,.7);else if(hash(Math.floor(S.t*9)+x)>.6)zap(x+(hash(Math.floor(S.t*9))-.5)*90,y+118,1.500,.6)}
- for(const l of S.plate){const y=11*T,h=l.on?4:11;R(l.x-14,y-h-1,68,h+3,5,INK);R(l.x-12,y-h,64,h+1,4,l.on?'#8fe07a':'#e2412e')}
- for(const d of S.door){const h=(10*T-(d.slot?22:0))*(1-ease(d.open)),y=T;B(d.x+4,y,32,10*T,'rgba(58,31,20,.18)');if(h>2){B(d.x+6,y,28,h,'#7a8390');g.fillStyle='#a9b0ba';for(let i=h-14;i>-14;i-=16){const t=Math.max(0,i);g.fillRect(d.x+8,y+t,24,Math.min(12,h-t))}B(d.x+4,y+h-7,32,7,'#e2412e');
-   if(!d.open&&!d.slot){R(d.x+8,11*T-42,24,34,[12,12,2,2],INK);R(d.x+10,11*T-40,20,30,[10,10,2,2],'#ffd44d');L(INK,3,d.x+24,11*T-31,d.x+16,11*T-25,d.x+24,11*T-19)}}R(d.x,T-2,40,16,4,INK);E(d.x+20,T+6,5,5,d.was?'#8fe07a':'#e2412e')}
+ for(const l of S.plate){const y=l.y,h=l.on?4:11,w=l.w*T;R(l.x-14,y-h-1,w+28,h+3,5,INK);R(l.x-12,y-h,w+24,h+1,4,l.on?'#8fe07a':'#e2412e')}
+ for(const d of S.door){const h=(d.bot-d.top-(d.slot?22:0))*(1-ease(d.open)),y=d.top;B(d.x+4,y,32,d.bot-d.top,'rgba(58,31,20,.18)');if(h>2){B(d.x+6,y,28,h,'#7a8390');g.fillStyle='#a9b0ba';for(let i=h-14;i>-14;i-=16){const t=Math.max(0,i);g.fillRect(d.x+8,y+t,24,Math.min(12,h-t))}B(d.x+4,y+h-7,32,7,'#e2412e');
+   if(!d.open&&!d.slot){R(d.x+8,d.bot-42,24,34,[12,12,2,2],INK);R(d.x+10,d.bot-40,20,30,[10,10,2,2],'#ffd44d');L(INK,3,d.x+24,d.bot-31,d.x+16,d.bot-25,d.x+24,d.bot-19)}}R(d.x,d.top-2,40,16,4,INK);E(d.x+20,d.top+6,5,5,d.was?'#8fe07a':'#e2412e')}
  for(const r of S.lift){const x=r.x,y=r.cy,w=r.w*T;if(r.bird){/* a drinking bird, dipping for ever */
    const X=x+w/2,bx=x-46,by=330;L(INK,9,bx,by,bx-20,11*T);L(INK,9,bx,by,bx+20,11*T);L('#2f86b5',5,bx,by,bx-20,11*T);L('#2f86b5',5,bx,by,bx+20,11*T);const ux=bx-(X-bx)*.35,uy=by-(y+26-by)*.35;L(INK,12,ux,uy,X-6,y+26);L('#bfe8f7',7,ux,uy,X-6,y+26);E(ux,uy,20,20,INK);E(ux,uy,17,17,'#e2412e');E(X,y+26,25,22,INK);E(X,y+26,22,19,'#e2412e');P(INK,X+16,y+18,X+54,y+30,X+16,y+36);P('#ffd44d',X+18,y+21,X+48,y+30,X+18,y+33);E(X+6,y+21,6,6.500,'#fff');E(X+8,y+21,2.500,3,INK);R(x-2,y-1,w+4,14,5,INK);R(x,y+1,w,10,4,'#2a4a8a');R(x+16,y+7,w-32,8,2,'#2a4a8a');continue}for(const X of[x+16,x+w-16])L(INK,4,X,T,X,y);R(x-2,y-1,w+4,16,7,INK);R(x,y+1,w,12,6,'#c9ced6');B(x+8,y+3,w-16,3,'#fff')}
  for(const c of S.cuke){if(c.dead>.5)continue;g.save();g.translate(c.cx,11*T);const s=c.dead?Math.max(.15,1-c.dead*6):1;g.scale(c.dir,s);const w=Math.sin(S.t*9)*2;L(INK,3,-9,-6,-11+w,-1);L(INK,3,9,-6,11-w,-1);R(-24,-26,48,21,10.500,INK);R(-22,-24,44,17,8.500,'#4f9443');R(-18,-22,34,5,2.500,'#86c46a');for(const x of[-12,-3])E(x,-12,1.600,1.600,'#2f6a2a');E(8,-17,4,4.500,'#fff');E(16,-17,4,4.500,'#fff');E(9.500,-17,2,2.500,INK);E(17.500,-17,2,2.500,INK);L(INK,2,5,-24,11,-21);L(INK,2,20,-24,14,-21);g.restore()}
@@ -635,13 +750,13 @@ function start(fresh){wake();clearKeys();if(fresh)Object.assign(save,{cp:0,got:[
 /* DEV is the private copy: it can jump to every level, and nothing in such a run is saved over the real game.
    In the public game the list holds the levels reached so far, and picking one carries the real game on from there */
 const DEV=false;
-const PARTS=['Over the water','The cat alone','High or low','Toast on the button','Wheels and a lift','Three doors','Lights out','Cable cars','Magnets','The endless wheel','Desk toys','Power station','Spring loaded','No friction','Toast raft','Round and round','Lightning rod','The big machine'];
+const PARTS=ORDER.map(i=>['Over the water','The cat alone','High or low','Toast on the button','Wheels and a lift','Three doors','Lights out','Cable cars','Magnets','The endless wheel','Desk toys','Power station','Spring loaded','No friction','Toast raft','Round and round','Lightning rod','The big machine','Butter board','Spin sickness',"Schrödinger's box",'Two cats, two doors','Ceiling cat'][i]);
 let partsFrom='home';const openParts=from=>{partsFrom=from;[...$('plist').children].forEach((b,i)=>{b.hidden=!DEV&&i>save.top&&!save.all});if(!DEV)$('pnote').textContent=save.all?'All levels. Your saved game stays as it is.':'Every level you have reached so far.';show('parts')};
 function startPart(i){if(!DEV&&!save.all){store();if(i>save.cp)save.skip=1;save.cp=i;start();store();return}wake();clearKeys();reset(i,false);S.mode='run';S.test=1;S.pj=S.pf=1;press.j=press.f=0;paused=false;show('run')}
-function resumeRun(o){reset(clamp(o.cp|0,0,cps.length-1),false);S.mode='run';S.test=o.test;S.got=new Set(o.got);S.time=+o.time||0;S.lost=o.lost|0;S.pj=S.pf=1;fontsReady=true;paused=true;show('paused')}
+function resumeRun(o){o=reorder(o);reset(clamp(o.cp|0,0,cps.length-1),false);S.mode='run';S.test=o.test;S.got=new Set(o.got);S.time=+o.time||0;S.lost=o.lost|0;S.pj=S.pf=1;fontsReady=true;paused=true;show('paused')}
 function setPause(q){if(q)drawPick();if(S.mode!=='run'||S.win)return;paused=q;clearKeys();store();show(q?'paused':'run')}
 function finish(){const count=c=>[...S.got].filter(q=>grid[Math.floor(q/ROWS)][q%ROWS]===c).length,b=count('o'),f=count('f'),n=S.time,first=!save.best,skip=save.skip&&!S.test,rec=!skip&&(first||n<save.best);
- $('again').textContent=S.test?'Back to start':'Play again';$('etext').textContent=S.test?'That was a test run, so your saved game and best time are unchanged.':(f===FISH&&b===PATS?'Every last crumb. The cat is impressed, which is rare.':'The whole town is lit, on one cat and one slice of toast.')+(skip?' You started from a later level, so this time does not count as a best.':first?'':rec?' New best time!':' Best time '+mmss(save.best)+'.');
+ $('again').textContent=S.test?'Back to start':'Play again';$('etext').textContent=S.test?'That was a test run, so your saved game and best time are unchanged.':(f===FISH&&b===PATS?'Every last crumb. The cat is impressed, which is rare.':'It will run for ever, on one cat and one slice of toast.')+(skip?' You started from a later level, so this time does not count as a best.':first?'':rec?' New best time!':' Best time '+mmss(save.best)+'.');
  $('et').textContent=mmss(n);$('eb').textContent=b+'/'+PATS;$('ef').textContent=f+'/'+FISH;$('el').textContent=S.lost;S.mode='end';if(S.test)return show('end');Object.assign(save,{cp:0,got:[],time:0,lost:0,skip:0,best:rec?n:save.best});store();show('end')}
 function hud(){if(S.mode!=='run')return;let b=0,f=0;for(const q of S.got)grid[Math.floor(q/ROWS)][q%ROWS]==='f'?f++:b++;const q=S.toast.s,lab=S.p.hover?'Land':q==='on'?'Throw':'Summon',t=[b,f,lab].join();if(t===shown)return;shown=t;$('nb').textContent=b;$('nf').textContent=f+'/'+FISH;$('bf').textContent=lab}
 
@@ -678,6 +793,6 @@ function frame(t){const el=Math.min(.05,(t-last)/1000||0);last=t;dtDraw=el;
  requestAnimationFrame(frame)}
 const game=window.game={get S(){return S},set S(v){S=v},keys,step,draw,hud,start,reset,cps,DT,manual:false,set quiet(v){quiet=v},set dtDraw(v){dtDraw=v},get goal(){return goal}};
 const boot=d=>{if(d&&d.save)load(d.save);size();drawMute();drawMusic();if(d&&d.run)resumeRun(d.run);else if(d&&d.save)homeScreen();else{startIntro();const go=()=>fontsReady=true;setTimeout(go,1500);document.fonts?Promise.all([document.fonts.load('30px Chango'),document.fonts.load('800 19px "Baloo 2"')]).then(go,go):go()}requestAnimationFrame(frame)};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>{store();return{save,run:S&&S.mode==='run'&&!S.win?{cp:S.cp,got:[...S.got],time:S.time,lost:S.lost,test:S.test?1:0}:null}});hot?.ready?hot.ready(boot):boot(hot?.data);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>{store();return{save,run:S&&S.mode==='run'&&!S.win?{v:5,cp:S.cp,got:[...S.got],time:S.time,lost:S.lost,test:S.test?1:0}:null}});hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>
